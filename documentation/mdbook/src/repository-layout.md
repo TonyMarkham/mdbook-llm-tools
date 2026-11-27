@@ -1,0 +1,31 @@
+# Repository Layout
+
+## Purpose
+
+Where each part of the repository lives and what it is for.
+
+## Layout
+
+| Path | Contents |
+| --- | --- |
+| `AGENTS.md` | Guidance for AI coding agents working in this repository. |
+| `skills/` | Claude Code skills, one directory per skill. |
+| `skills/mdbook-runbooks/` | The [mdbook-runbooks](mdbook-runbooks/README.md) skill. |
+| `documentation/mdbook/` | This book. |
+
+## This Book
+
+This book uses the mdbook-runbooks theme itself. Build it from the repository
+root:
+
+```bash runbook-command command-local
+mdbook build documentation/mdbook
+```
+
+Then check it:
+
+```bash runbook-command command-local
+python3 documentation/mdbook/runbook/runbook.py check
+```
+
+The built site is written to `documentation/mdbook/book/`.

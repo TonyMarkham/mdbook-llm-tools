@@ -1,0 +1,110 @@
+---
+name: mdbook-runbooks
+description: Set up, write, edit and check mdBook runbooks that use the runbook theme — semantic code fences (runbook-command with a command-<context> class, runbook-expected, runbook-code), coloured execution-context headers, step cards, copy and collapse buttons, failure-message discipline and admonition placement. Use when creating an mdBook for operational docs, adding the runbook theme to an existing book, adding or changing execution contexts, writing or editing any page in a book that has a runbook/ directory beside book.toml, or checking such a book.
+---
+
+# mdBook runbooks
+
+This skill carries a runbook theme for mdBook and the conventions that go with
+it. A book that uses it has a `runbook/` directory next to its `book.toml`:
+
+| File | Role |
+| --- | --- |
+| `runbook/runbook.css` | Theme. Copied from this skill; not edited per book. |
+| `runbook/runbook.js` | Page enhancements. Copied from this skill; not edited per book. |
+| `runbook/runbook-contexts.json` | The book's execution contexts. Edited per book. |
+| `runbook/runbook-contexts.js` | Generated from the JSON. Never edited by hand. |
+| `runbook/runbook.py` | `generate` and `check`. Copied from this skill. |
+
+Files in this skill, relative to this `SKILL.md`:
+
+- `assets/` holds the files above, plus `book.toml` (settings for a new book)
+  and a starter `runbook-contexts.json`.
+- `reference/authoring.md` holds the authoring conventions. **Read it before
+  writing or editing any runbook page.**
+
+`runbook.py` needs Python 3.11 or later. On Windows the interpreter is usually
+`python` or `py` rather than `python3`.
+
+## Set up the theme in a book
+
+Confirm with the user which book directory to use, and whether to create a new
+book or convert an existing one, before changing anything.
+
+1. **Book.** For a new book, run `mdbook init <dir> --title "<title>" --ignore none`
+   (both flags keep it from prompting), then replace its `book.toml` with
+   `assets/book.toml`, keeping the title. For an existing book, merge in the settings from
+   `assets/book.toml` and show the user the diff. Keep any `additional-css` and
+   `additional-js` entries it already has. `runbook/runbook-contexts.js` must
+   come before `runbook/runbook.js`.
+2. **Theme files.** Create `<book>/runbook/` and copy `runbook.css`,
+   `runbook.js`, `runbook.py` and `runbook-contexts.json` into it from
+   `assets/`.
+3. **Contexts.** Agree with the user on the machines and accounts their
+   commands run on, then edit `runbook/runbook-contexts.json` (see below). The
+   starter file defines `local` and `agent`.
+4. **Generate.** Run `python3 <book>/runbook/runbook.py generate`. Commit the
+   generated `runbook-contexts.js`: `mdbook build` does not run `generate`, and
+   `check` fails when the file is stale.
+5. **Mermaid (optional).** If the user wants diagrams, run
+   `mdbook-mermaid install <book>`. It writes its own JavaScript files and
+   `book.toml` entries; do not copy Mermaid files by hand.
+6. **Verify.** Run `mdbook build <book>`, then
+   `python3 <book>/runbook/runbook.py check`. Both must exit 0.
+7. **Build integration.** `check` only protects the book if it runs on every
+   build. Propose adding it to the repository's build or CI next to
+   `mdbook build`, and propose ignoring the build output (`<book>/book/`) in
+   `.gitignore`. Make those changes only once the user agrees.
+
+## Add or change an execution context
+
+Each context in `runbook/runbook-contexts.json` is:
+
+```json
+{
+  "id": "web-deploy",
+  "label": "deploy@WEB-01",
+  "colors": {
+    "background": "#164b2b",
+    "header": "#0d351d",
+    "border": "#092c18",
+    "text": "#e7f4e4",
+    "hover": "#28623d"
+  }
+}
+```
+
+- `id` becomes the fence class `command-<id>`: lowercase letters, digits and
+  single hyphens.
+- `label` is shown in the block header, so it should name the machine and
+  account exactly as the reader would recognise them.
+- All five colours are required, as hex values. `header` is usually darker than
+  `background`, `hover` lighter, and `text` must stay readable on both. Make
+  each context distinct from the others at a glance; the colour is how readers
+  tell where a command runs.
+
+After any change, run `generate` and then `check`. Renaming or removing an id
+breaks every fence that uses it, and `check` lists each one.
+
+## Write or edit a runbook page
+
+1. Read `reference/authoring.md` first, every time.
+2. Follow the existing structure of the book: where the page goes, how
+   `SUMMARY.md` is organised, and how chapters chain with `Continue` steps.
+3. Add the page to `src/SUMMARY.md`.
+4. Run `mdbook build <book>` and `python3 <book>/runbook/runbook.py check`.
+   Report both exit statuses. Do not report a page as done while either fails.
+
+`check` covers the mechanical rules: fence roles and contexts, links, unlisted
+pages, unknown admonitions, `**Run from:**` prose, and the `book.toml` wiring.
+It cannot judge whether a failure message names what to inspect, whether an
+admonition sits on the right side of its command, or whether expected output
+was actually observed. Review those against `reference/authoring.md` yourself
+before reporting the page complete.
+
+## Updating the theme in a book
+
+`runbook.css`, `runbook.js` and `runbook.py` in a book are copies. When this
+skill's versions change, copy them over again, then run `generate` and `check`.
+Never edit the copies in a book. A change belongs in this skill, or it is lost
+on the next update.

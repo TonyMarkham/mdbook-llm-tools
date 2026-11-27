@@ -1,0 +1,51 @@
+# Authoring Conventions
+
+## Purpose
+
+A summary of the conventions for pages in a runbook book. The full text, which
+Claude Code reads before writing any page, is `reference/authoring.md` in the
+skill.
+
+## Page Structure
+
+- A page has `## Purpose` and, for an operational runbook, `## Procedure`.
+- Steps are numbered `### N.` headings under `## Procedure`.
+- A page in a sequence ends with a `Continue` step linking to the next page.
+- Only sections with real content. No empty prerequisites, rollback or
+  troubleshooting sections.
+
+## Code Blocks
+
+| Role | Use | Copy button |
+| --- | --- | --- |
+| `runbook-command` | A command the reader runs, plus one `command-<id>` context. | Yes |
+| `runbook-expected` | Literal output to compare against. | No |
+| `runbook-code` | Configuration the reader reproduces by hand. | Yes |
+
+- The language always comes first, for example `bash runbook-command command-local`.
+- Choose a real language for highlighting (`ini`, `dotenv`, `yaml`, `json`),
+  not `text` by default.
+- Never name the execution context in prose. The header shows it.
+
+## Commands That Fail Loudly
+
+- Wrap multi-command blocks in a `( set -eu … )` subshell, so `exit` never
+  closes the reader's shell.
+- Every check says what failed and what to inspect next.
+- End with `PASS:`, `SKIP:` or `FAIL:`.
+- Never print a credential.
+- Make steps safe to rerun.
+- Retry anything timing-dependent with a bounded loop.
+
+## Expected Output
+
+- Prefer output captured from a real run.
+- When a value varies between runs, say so below the block.
+- Mark reconstructed or illustrative output as such.
+
+## Admonitions
+
+- Anything that affects whether the reader runs a command goes **above** it.
+- Anything that interprets the result goes **below** it.
+- A step most readers should skip opens with a `CAUTION`.
+- Never put reassurance directly above a command block.

@@ -1,0 +1,8 @@
+# IDE
+.idea/
+
+# Rust
+target/
+
+# mdbook
+documentation/mdbook/book/

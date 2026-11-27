@@ -1,0 +1,37 @@
+[book]
+title = "mdbook-llm-tools"
+language = "en"
+src = "src"
+
+[build]
+build-dir = "book"
+# A SUMMARY.md entry with no matching file fails the build instead of
+# silently creating an empty page.
+create-missing = false
+
+[output.html]
+# The runbook palette replaces every built-in theme, and the theme picker is hidden.
+default-theme = "light"
+preferred-dark-theme = "light"
+smart-punctuation = true
+definition-lists = true
+admonitions = true
+additional-css = ["runbook/runbook.css"]
+# runbook-contexts.js must load before runbook.js.
+additional-js = ["runbook/runbook-contexts.js", "runbook/runbook.js"]
+no-section-label = true
+sidebar-header-nav = false
+hash-files = false
+
+[output.html.fold]
+enable = true
+level = 0
+
+[output.html.playground]
+# runbook.js adds its own copy buttons; mdBook's would duplicate them.
+copyable = false
+runnable = false
+
+[output.html.print]
+enable = true
+page-break = true
