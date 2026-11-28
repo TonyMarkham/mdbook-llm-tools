@@ -8,3 +8,4 @@
   - [Execution Contexts](mdbook-runbooks/execution-contexts.md)
   - [Checking A Book](mdbook-runbooks/checking-a-book.md)
   - [Authoring Conventions](mdbook-runbooks/authoring-conventions.md)
+- [The mdbook-os-shells Skill](mdbook-os-shells/README.md)

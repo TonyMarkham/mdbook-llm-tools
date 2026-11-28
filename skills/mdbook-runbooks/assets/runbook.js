@@ -120,10 +120,16 @@ function createHeader(labelText, target, container, copyButton = null) {
   return header;
 }
 
+// Tries the Clipboard API first. When it is missing or refused, as it is in a
+// frame without clipboard permission, falls back to a hidden textarea.
 async function copyText(text) {
   if (navigator.clipboard && window.isSecureContext) {
-    await navigator.clipboard.writeText(text);
-    return;
+    try {
+      await navigator.clipboard.writeText(text);
+      return;
+    } catch {
+      // Fall through to the textarea method.
+    }
   }
 
   const helper = document.createElement("textarea");

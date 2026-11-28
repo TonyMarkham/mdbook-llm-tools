@@ -1,33 +1,57 @@
 #!/bin/sh
-# Installs the runbook binary into a git repository, from the dist/ directory
-# of this repository on GitHub. Nothing is installed outside that repository.
+# Installs this repository's Claude Code skills into a git repository, from
+# this repository's files on GitHub. Nothing is installed outside that
+# repository.
 #
 #   curl -fsSL https://raw.githubusercontent.com/TonyMarkham/mdbook-llm-tools/main/install.sh | sh
 #   sh install.sh [--ref <git ref>] [--repo <path>]
 #
-# The binary goes to <repo>/.claude/skills/mdbook-runbooks/bin/runbook, next
-# to the skill that uses it. That bin/ directory gets its own .gitignore, so
-# the binary is never committed.
+# Installs into <repo>/.claude/skills/:
+#   mdbook-runbooks/    the skill, plus bin/runbook for this platform
+#   mdbook-os-shells/   the skill
+#
+# The bin/ directory gets its own .gitignore, so the binary is never
+# committed. Skill files are overwritten with the versions at <ref>.
 #
 # Options (or environment variables):
 #   --ref <git ref>   branch, tag or commit of mdbook-llm-tools to install from
-#                     (RUNBOOK_REF, default: main)
-#   --repo <path>     the git repository to install into (RUNBOOK_REPO, default: the
-#                     repository containing the current directory)
+#                     (MDBOOK_LLM_TOOLS_REF, default: main)
+#   --repo <path>     the git repository to install into (MDBOOK_LLM_TOOLS_REPO,
+#                     default: the repository containing the current directory)
 #
-# RUNBOOK_BASE_URL replaces https://raw.githubusercontent.com/TonyMarkham/mdbook-llm-tools/<ref>/dist,
-# for a mirror or for testing against a local copy.
+# MDBOOK_LLM_TOOLS_BASE_URL replaces
+# https://raw.githubusercontent.com/TonyMarkham/mdbook-llm-tools/<ref>, for a
+# mirror or for testing against a local copy.
 
 set -eu
 
 REPO="TonyMarkham/mdbook-llm-tools"
+SKILLS_DIR=".claude/skills"
 BINARY="runbook"
-SKILL_BIN=".claude/skills/mdbook-runbooks/bin"
-REF="${RUNBOOK_REF:-main}"
-TARGET_REPO="${RUNBOOK_REPO:-.}"
+BINARY_SKILL="mdbook-runbooks"
+REF="${MDBOOK_LLM_TOOLS_REF:-main}"
+TARGET_REPO="${MDBOOK_LLM_TOOLS_REPO:-.}"
+
+# Every file of every skill, relative to skills/ in this repository. Raw GitHub
+# URLs cannot list a directory, so a file missing here is not installed.
+SKILL_FILES="
+mdbook-runbooks/SKILL.md
+mdbook-runbooks/reference/authoring.md
+mdbook-runbooks/assets/book.toml
+mdbook-runbooks/assets/runbook-contexts.json
+mdbook-runbooks/assets/runbook.css
+mdbook-runbooks/assets/runbook.js
+mdbook-os-shells/SKILL.md
+mdbook-os-shells/assets/os-shells.css
+mdbook-os-shells/assets/os-shells.js
+mdbook-os-shells/assets/highlight.js
+mdbook-os-shells/assets/icons/linux.svg
+mdbook-os-shells/assets/icons/macos.svg
+mdbook-os-shells/assets/icons/windows.svg
+"
 
 fail() {
-  printf '%sFAIL: install runbook: %s%s\n' "${C_RED:-}" "$1" "${C_RESET:-}" >&2
+  printf '%sFAIL: install mdbook-llm-tools: %s%s\n' "${C_RED:-}" "$1" "${C_RESET:-}" >&2
   exit 1
 }
 
@@ -38,7 +62,7 @@ usage: install.sh [--ref <git ref>] [--repo <path>]
   --ref <git ref>   branch, tag or commit of mdbook-llm-tools to install from (default: main)
   --repo <path>     git repository to install into (default: the current one)
 
-Installs to <repo>/${SKILL_BIN}/${BINARY}.
+Installs the mdbook-runbooks and mdbook-os-shells skills into <repo>/${SKILLS_DIR}/.
 EOF
 }
 
@@ -64,7 +88,7 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 
-BASE_URL="${RUNBOOK_BASE_URL:-https://raw.githubusercontent.com/${REPO}/${REF}/dist}"
+BASE_URL="${MDBOOK_LLM_TOOLS_BASE_URL:-https://raw.githubusercontent.com/${REPO}/${REF}}"
 
 command -v git >/dev/null 2>&1 ||
   fail "needs git to find the repository to install into."
@@ -82,16 +106,13 @@ case "${OS}/${ARCH}" in
   *) fail "no binary for ${OS}/${ARCH}; install.sh supports Linux and macOS on x86_64 and arm64." ;;
 esac
 
-ASSET="${BINARY}-${TARGET}"
-URL="${BASE_URL}/${ASSET}"
-
 download() {
   if command -v curl >/dev/null 2>&1; then
     curl -fsSL --retry 3 -o "$2" "$1"
   elif command -v wget >/dev/null 2>&1; then
     wget -q -O "$2" "$1"
   else
-    fail "needs curl or wget to download the binary; install one and rerun."
+    fail "needs curl or wget to download the files; install one and rerun."
   fi
 }
 
@@ -100,9 +121,20 @@ trap 'rm -rf "$TMP_DIR"' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-printf '  downloading %s\n' "$URL"
-download "$URL" "${TMP_DIR}/${BINARY}" ||
-  fail "could not download ${URL}; check that '${REF}' exists and has dist/${ASSET}."
+# Download everything first, so a failed download leaves the repository as it was.
+for file in $SKILL_FILES; do
+  url="${BASE_URL}/skills/${file}"
+  mkdir -p "${TMP_DIR}/skills/$(dirname "$file")" ||
+    fail "could not create a temporary directory for ${file}."
+  printf '  downloading %s\n' "$url"
+  download "$url" "${TMP_DIR}/skills/${file}" ||
+    fail "could not download ${url}; check that '${REF}' exists and has skills/${file}."
+done
+
+BINARY_URL="${BASE_URL}/dist/${BINARY}-${TARGET}"
+printf '  downloading %s\n' "$BINARY_URL"
+download "$BINARY_URL" "${TMP_DIR}/${BINARY}" ||
+  fail "could not download ${BINARY_URL}; check that '${REF}' exists and has dist/${BINARY}-${TARGET}."
 
 chmod 0755 "${TMP_DIR}/${BINARY}" ||
   fail "could not make the downloaded binary executable."
@@ -110,21 +142,31 @@ chmod 0755 "${TMP_DIR}/${BINARY}" ||
 "${TMP_DIR}/${BINARY}" --help >/dev/null 2>&1 ||
   fail "the downloaded binary does not run on this machine; it may be incomplete or built for another platform."
 
-INSTALL_DIR="${REPO_ROOT}/${SKILL_BIN}"
-mkdir -p "$INSTALL_DIR" ||
-  fail "could not create ${INSTALL_DIR}."
+# Install the skill files.
+for file in $SKILL_FILES; do
+  destination="${REPO_ROOT}/${SKILLS_DIR}/${file}"
+  mkdir -p "$(dirname "$destination")" ||
+    fail "could not create $(dirname "$destination")."
+  cp "${TMP_DIR}/skills/${file}" "$destination" ||
+    fail "could not write ${destination}."
+done
 
-# Keep the binary out of the repository's history.
-if [ ! -f "${INSTALL_DIR}/.gitignore" ]; then
-  printf '*\n' >"${INSTALL_DIR}/.gitignore" ||
-    fail "could not write ${INSTALL_DIR}/.gitignore."
+# Install the binary, kept out of the repository's history.
+BIN_DIR="${REPO_ROOT}/${SKILLS_DIR}/${BINARY_SKILL}/bin"
+mkdir -p "$BIN_DIR" ||
+  fail "could not create ${BIN_DIR}."
+
+if [ ! -f "${BIN_DIR}/.gitignore" ]; then
+  printf '*\n' >"${BIN_DIR}/.gitignore" ||
+    fail "could not write ${BIN_DIR}/.gitignore."
 fi
 
 # Copy next to the destination first, so the final rename is atomic and a
 # failed install never leaves a half-written binary in place.
-cp "${TMP_DIR}/${BINARY}" "${INSTALL_DIR}/.${BINARY}.tmp" ||
-  fail "could not write to ${INSTALL_DIR}."
-mv -f "${INSTALL_DIR}/.${BINARY}.tmp" "${INSTALL_DIR}/${BINARY}" ||
-  fail "could not move the binary into place at ${INSTALL_DIR}/${BINARY}."
+cp "${TMP_DIR}/${BINARY}" "${BIN_DIR}/.${BINARY}.tmp" ||
+  fail "could not write to ${BIN_DIR}."
+mv -f "${BIN_DIR}/.${BINARY}.tmp" "${BIN_DIR}/${BINARY}" ||
+  fail "could not move the binary into place at ${BIN_DIR}/${BINARY}."
 
-printf '%sPASS: installed %s to %s%s\n' "${C_GREEN:-}" "$BINARY" "${INSTALL_DIR}/${BINARY}" "${C_RESET:-}"
+printf '%sPASS: installed mdbook-runbooks and mdbook-os-shells to %s%s\n' \
+  "${C_GREEN:-}" "${REPO_ROOT}/${SKILLS_DIR}" "${C_RESET:-}"

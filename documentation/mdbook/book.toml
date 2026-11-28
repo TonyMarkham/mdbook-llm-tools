@@ -16,9 +16,9 @@ preferred-dark-theme = "light"
 smart-punctuation = true
 definition-lists = true
 admonitions = true
-additional-css = ["runbook/runbook.css"]
+additional-css = ["runbook/runbook.css", "assets/os-shells.css"]
 # runbook-contexts.js must load before runbook.js.
-additional-js = ["runbook/runbook-contexts.js", "runbook/runbook.js"]
+additional-js = ["runbook/runbook-contexts.js", "runbook/runbook.js", "assets/os-shells.js"]
 no-section-label = true
 sidebar-header-nav = false
 hash-files = false

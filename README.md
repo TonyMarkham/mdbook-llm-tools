@@ -10,12 +10,16 @@ From the root of the repository you want to install into:
 curl -fsSL https://raw.githubusercontent.com/TonyMarkham/mdbook-llm-tools/main/install.sh | sh
 ```
 
-This downloads the `runbook` binary for your platform from this repository's
-`dist/` directory and installs it at:
+This installs both skills into your repository:
 
 ```text
-.claude/skills/mdbook-runbooks/bin/runbook
+.claude/skills/mdbook-runbooks/     the skill, plus bin/runbook for your platform
+.claude/skills/mdbook-os-shells/    the skill
 ```
+
+The skill files come from this repository's `skills/` directory, and the
+`runbook` binary from its `dist/` directory. Rerunning the install replaces the
+skill files with the latest versions.
 
 Nothing is installed outside your repository. The `bin/` directory gets its own
 `.gitignore`, so the binary is never committed.

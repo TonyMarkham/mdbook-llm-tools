@@ -10,6 +10,7 @@ does that through tooling for Claude Code: MCP servers, skills and agents.
 | Tool | Type | What it does |
 | --- | --- | --- |
 | [mdbook-runbooks](mdbook-runbooks/README.md) | Skill | Sets up a runbook theme in an mdBook, and writes, edits and checks pages that follow its conventions. |
+| [mdbook-os-shells](mdbook-os-shells/README.md) | Skill | Adds Linux, macOS and Windows shell code blocks, each with its OS icon and colours. |
 
 There are no MCP servers or agents yet.
 
@@ -18,3 +19,5 @@ There are no MCP servers or agents yet.
 - [Repository Layout](repository-layout.md) explains where everything lives.
 - [The mdbook-runbooks Skill](mdbook-runbooks/README.md) explains what the
   skill gives a book and how to use it.
+- [The mdbook-os-shells Skill](mdbook-os-shells/README.md) explains the
+  cross-platform shell blocks.

@@ -11,6 +11,7 @@ Where each part of the repository lives and what it is for.
 | `AGENTS.md` | Guidance for AI coding agents working in this repository. |
 | `skills/` | Claude Code skills, one directory per skill. |
 | `skills/mdbook-runbooks/` | The [mdbook-runbooks](mdbook-runbooks/README.md) skill. |
+| `skills/mdbook-os-shells/` | The [mdbook-os-shells](mdbook-os-shells/README.md) skill. |
 | `documentation/mdbook/` | This book. |
 
 ## This Book
