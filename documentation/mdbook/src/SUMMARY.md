@@ -12,3 +12,4 @@
 - [The mdbook-steps Skill](mdbook-steps/README.md)
 - [The mdbook-expected Skill](mdbook-expected/README.md)
 - [The mdbook-source Skill](mdbook-source/README.md)
+- [The mdbook-manual-tests Skill](mdbook-manual-tests/README.md)

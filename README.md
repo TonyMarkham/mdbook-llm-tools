@@ -11,10 +11,13 @@ Claude Code tooling for bringing good mdBook practices to other repositories.
 | `mdbook-steps` | Each numbered step under a `## Procedure` heading drawn as its own card. |
 | `mdbook-expected` | Expected output, and `[!EXPECTED]` callouts, drawn as yellow boxes with no copy button. |
 | `mdbook-source` | Files, lines to append to a file, and snippets, each with its path in the header and a copy button. |
+| `mdbook-manual-tests` | A Manual Testing section: a directory per feature, a page per test, written once for every OS, and reviewed by the `mdbook-manual-tests-checker` agent through a Stop hook. |
 
 Each skill works on its own, in any mdBook. A runbook book uses
 `mdbook-runbooks` together with `mdbook-steps`, `mdbook-expected` and
-`mdbook-source`, which draw its steps, results and files.
+`mdbook-source`, which draw its steps, results and files. `mdbook-manual-tests`
+uses `mdbook-steps`, `mdbook-os-shells`, `mdbook-expected` and `mdbook-source`
+in the same way.
 
 Claude Code loads a skill when a request matches it, so ask in plain words, for
 example "add step cards to `docs/mdbook`" or "show this config file with its
@@ -31,12 +34,16 @@ Each skill is described in more detail in this repository's own book, in
 - On Linux or macOS: `curl` or `wget`, on x86_64 or arm64
 - On Windows: Windows PowerShell 5.1 or PowerShell 7, on x86_64
 
-The `runbook` binary is downloaded by the install scripts, so it needs no Rust
-toolchain.
+The `runbook` and `manual-tests` binaries are downloaded by the install
+scripts, so they need no Rust toolchain.
 
 ### For the skills
 
-The skills are loaded by Claude Code, and the books they build need:
+The skills are loaded by Claude Code. The mdbook-manual-tests Stop hook also
+needs `git` on `PATH`, and on Windows, Git Bash, which Claude Code uses to run
+hook commands.
+
+The books the skills build need:
 
 | Tool | Needed for | Version |
 | --- | --- | --- |
@@ -121,22 +128,26 @@ On Windows, in PowerShell:
 irm https://raw.githubusercontent.com/TonyMarkham/mdbook-llm-tools/main/install.ps1 | iex
 ```
 
-This installs all five skills into your repository:
+This installs all six skills, and one agent, into your repository:
 
 ```text
-.claude/skills/mdbook-runbooks/     the skill, plus bin/runbook (bin/runbook.exe on Windows)
-.claude/skills/mdbook-os-shells/    the skill
-.claude/skills/mdbook-steps/        the skill
-.claude/skills/mdbook-expected/     the skill
-.claude/skills/mdbook-source/       the skill
+.claude/skills/mdbook-runbooks/        the skill, plus bin/runbook (bin/runbook.exe on Windows)
+.claude/skills/mdbook-os-shells/       the skill
+.claude/skills/mdbook-steps/           the skill
+.claude/skills/mdbook-expected/        the skill
+.claude/skills/mdbook-source/          the skill
+.claude/skills/mdbook-manual-tests/    the skill, plus bin/manual-tests (bin/manual-tests.exe on Windows)
+.claude/agents/mdbook-manual-tests-checker.md
 ```
 
-The skill files come from this repository's `skills/` directory, and the
-`runbook` binary from its `dist/` directory. Rerunning the install replaces the
-skill files with the latest versions.
+The skill files come from this repository's `skills/` directory, the agent from
+its `agents/` directory, and the binaries from its `dist/` directory. Rerunning
+the install replaces them all with the latest versions.
 
-Nothing is installed outside your repository. The `bin/` directory gets its own
-`.gitignore`, so the binary is never committed.
+Nothing is installed outside your repository, and nothing is added to your
+`.claude/settings.json`: the mdbook-manual-tests Stop hook is declared in the
+skill itself. Each `bin/` directory gets its own `.gitignore`, so the binaries
+are never committed.
 
 ## Options
 

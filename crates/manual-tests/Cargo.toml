@@ -1,0 +1,10 @@
+[package]
+name = "manual-tests"
+version = "0.1.0"
+description = "The Claude Code Stop hook of the mdbook-manual-tests skill: asks for a review of manual test pages changed since their last one."
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+tinyjson = "2.5.1"

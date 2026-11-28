@@ -1,4 +1,4 @@
-# Installs this repository's Claude Code skills into a git repository, from
+# Installs this repository's Claude Code skills and agents into a git repository, from
 # this repository's files on GitHub. Nothing is installed outside that
 # repository. The Windows counterpart of install.sh.
 #
@@ -6,14 +6,18 @@
 #   powershell -ExecutionPolicy Bypass -File install.ps1 [-Ref <git ref>] [-Repo <path>]
 #
 # Installs into <repo>\.claude\skills\:
-#   mdbook-runbooks\    the skill, plus bin\runbook.exe
-#   mdbook-os-shells\   the skill
-#   mdbook-steps\       the skill
-#   mdbook-expected\    the skill
-#   mdbook-source\      the skill
+#   mdbook-runbooks\        the skill, plus bin\runbook.exe
+#   mdbook-os-shells\       the skill
+#   mdbook-steps\           the skill
+#   mdbook-expected\        the skill
+#   mdbook-source\          the skill
+#   mdbook-manual-tests\    the skill, plus bin\manual-tests.exe
 #
-# The bin\ directory gets its own .gitignore, so the binary is never
-# committed. Skill files are overwritten with the versions at <ref>.
+# and into <repo>\.claude\agents\:
+#   mdbook-manual-tests-checker.md
+#
+# Each bin\ directory gets its own .gitignore, so the binaries are never
+# committed. Skill and agent files are overwritten with the versions at <ref>.
 #
 # Options (or environment variables, which also work with `irm | iex`):
 #   -Ref <git ref>   branch, tag or commit of mdbook-llm-tools to install from
@@ -38,8 +42,12 @@ $ErrorActionPreference = "Stop"
 
 $SourceRepo = "TonyMarkham/mdbook-llm-tools"
 $SkillsDir = ".claude/skills"
-$Binary = "runbook.exe"
-$BinarySkill = "mdbook-runbooks"
+$AgentsDir = ".claude/agents"
+# Each binary, with the skill whose bin\ directory it goes in.
+$Binaries = @(
+    @{ Name = "runbook"; Skill = "mdbook-runbooks" }
+    @{ Name = "manual-tests"; Skill = "mdbook-manual-tests" }
+)
 $Target = "x86_64-pc-windows-gnu"
 $DownloadAttempts = 3
 
@@ -69,6 +77,14 @@ $SkillFiles = @(
     "mdbook-source/SKILL.md"
     "mdbook-source/assets/source.css"
     "mdbook-source/assets/source.js"
+    "mdbook-manual-tests/SKILL.md"
+    "mdbook-manual-tests/reference/conventions.md"
+)
+
+# Every agent, relative to agents/ in this repository. Keep this list the same
+# as AGENT_FILES in install.sh.
+$AgentFiles = @(
+    "mdbook-manual-tests-checker.md"
 )
 
 function Fail([string]$Message) {
@@ -122,7 +138,9 @@ usage: install.ps1 [-Ref <git ref>] [-Repo <path>]
   -Ref <git ref>   branch, tag or commit of mdbook-llm-tools to install from (default: main)
   -Repo <path>     git repository to install into (default: the current one)
 
-Installs the mdbook-runbooks, mdbook-os-shells, mdbook-steps, mdbook-expected and mdbook-source skills into <repo>\.claude\skills\.
+Installs the mdbook-runbooks, mdbook-os-shells, mdbook-steps, mdbook-expected,
+mdbook-source and mdbook-manual-tests skills into <repo>\.claude\skills\, and the
+mdbook-manual-tests-checker agent into <repo>\.claude\agents\.
 "@
     return
 }
@@ -171,23 +189,39 @@ try {
         }
     }
 
-    $binaryUrl = "$BaseUrl/dist/runbook-$Target.exe"
-    $downloadedBinary = Join-Path $TempDir $Binary
-    Write-Host "  downloading $binaryUrl"
-    try {
-        Save-Url $binaryUrl $downloadedBinary
-    } catch {
-        Fail "could not download $binaryUrl; check that '$Ref' exists and has dist/runbook-$Target.exe."
+    New-Item -ItemType Directory -Force -Path (Join-Path $TempDir "agents") | Out-Null
+    foreach ($file in $AgentFiles) {
+        $url = "$BaseUrl/agents/$file"
+        $destination = Join-Path $TempDir (ConvertTo-LocalPath "agents/$file")
+        Write-Host "  downloading $url"
+        try {
+            Save-Url $url $destination
+        } catch {
+            Fail "could not download $url; check that '$Ref' exists and has agents/$file."
+        }
     }
 
-    $ranOk = $true
-    try {
-        Invoke-Native { & $downloadedBinary --help *> $null }
-    } catch {
-        $ranOk = $false
-    }
-    if (-not $ranOk -or $LASTEXITCODE -ne 0) {
-        Fail "the downloaded binary does not run on this machine; it may be incomplete or blocked by antivirus."
+    New-Item -ItemType Directory -Force -Path (Join-Path $TempDir "bin") | Out-Null
+    foreach ($binary in $Binaries) {
+        $name = $binary.Name
+        $binaryUrl = "$BaseUrl/dist/$name-$Target.exe"
+        $downloadedBinary = Join-Path $TempDir (ConvertTo-LocalPath "bin/$name.exe")
+        Write-Host "  downloading $binaryUrl"
+        try {
+            Save-Url $binaryUrl $downloadedBinary
+        } catch {
+            Fail "could not download $binaryUrl; check that '$Ref' exists and has dist/$name-$Target.exe."
+        }
+
+        $ranOk = $true
+        try {
+            Invoke-Native { & $downloadedBinary --help *> $null }
+        } catch {
+            $ranOk = $false
+        }
+        if (-not $ranOk -or $LASTEXITCODE -ne 0) {
+            Fail "the downloaded $name binary does not run on this machine; it may be incomplete or blocked by antivirus."
+        }
     }
 
     # Install the skill files.
@@ -202,40 +236,56 @@ try {
         }
     }
 
-    # Install the binary, kept out of the repository's history.
-    $binDir = Join-Path $RepoRoot (ConvertTo-LocalPath "$SkillsDir/$BinarySkill/bin")
-    try {
-        New-Item -ItemType Directory -Force -Path $binDir | Out-Null
-    } catch {
-        Fail "could not create $binDir."
-    }
-
-    $gitignore = Join-Path $binDir ".gitignore"
-    if (-not (Test-Path $gitignore)) {
+    # Install the agents.
+    foreach ($file in $AgentFiles) {
+        $source = Join-Path $TempDir (ConvertTo-LocalPath "agents/$file")
+        $destination = Join-Path $RepoRoot (ConvertTo-LocalPath "$AgentsDir/$file")
         try {
-            [IO.File]::WriteAllText($gitignore, "*`n")
+            New-Item -ItemType Directory -Force -Path (Split-Path $destination) | Out-Null
+            Copy-Item -Force -Path $source -Destination $destination
         } catch {
-            Fail "could not write $gitignore."
+            Fail "could not write $destination."
         }
     }
 
-    # Copy next to the destination first, so the final rename never leaves a
-    # half-written binary in place.
-    $staged = Join-Path $binDir ".$Binary.tmp"
-    $installed = Join-Path $binDir $Binary
-    try {
-        Copy-Item -Force -Path $downloadedBinary -Destination $staged
-    } catch {
-        Fail "could not write to $binDir."
-    }
-    try {
-        Move-Item -Force -Path $staged -Destination $installed
-    } catch {
-        Remove-Item -Force -Path $staged -ErrorAction SilentlyContinue
-        Fail "could not move the binary into place at $installed; close anything running it and rerun."
+    # Install the binaries, kept out of the repository's history.
+    foreach ($binary in $Binaries) {
+        $name = "$($binary.Name).exe"
+        $downloadedBinary = Join-Path $TempDir (ConvertTo-LocalPath "bin/$name")
+        $binDir = Join-Path $RepoRoot (ConvertTo-LocalPath "$SkillsDir/$($binary.Skill)/bin")
+        try {
+            New-Item -ItemType Directory -Force -Path $binDir | Out-Null
+        } catch {
+            Fail "could not create $binDir."
+        }
+
+        $gitignore = Join-Path $binDir ".gitignore"
+        if (-not (Test-Path $gitignore)) {
+            try {
+                [IO.File]::WriteAllText($gitignore, "*`n")
+            } catch {
+                Fail "could not write $gitignore."
+            }
+        }
+
+        # Copy next to the destination first, so the final rename never leaves a
+        # half-written binary in place.
+        $staged = Join-Path $binDir ".$name.tmp"
+        $installed = Join-Path $binDir $name
+        try {
+            Copy-Item -Force -Path $downloadedBinary -Destination $staged
+        } catch {
+            Fail "could not write to $binDir."
+        }
+        try {
+            Move-Item -Force -Path $staged -Destination $installed
+        } catch {
+            Remove-Item -Force -Path $staged -ErrorAction SilentlyContinue
+            Fail "could not move the binary into place at $installed; close anything running it and rerun."
+        }
     }
 
-    Write-Host "PASS: installed mdbook-runbooks, mdbook-os-shells, mdbook-steps, mdbook-expected and mdbook-source to $(Join-Path $RepoRoot (ConvertTo-LocalPath $SkillsDir))" -ForegroundColor Green
+    Write-Host "PASS: installed mdbook-runbooks, mdbook-os-shells, mdbook-steps, mdbook-expected, mdbook-source and mdbook-manual-tests to $(Join-Path $RepoRoot (ConvertTo-LocalPath $SkillsDir)), and mdbook-manual-tests-checker to $(Join-Path $RepoRoot (ConvertTo-LocalPath $AgentsDir))" -ForegroundColor Green
 } finally {
     Remove-Item -Recurse -Force -Path $TempDir -ErrorAction SilentlyContinue
 }

@@ -7,8 +7,8 @@
 
 set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-Command"]
 
-bin := "runbook"
-package := "runbook"
+# Every binary published in dist/, each built from the package of the same name.
+bins := "runbook manual-tests"
 dist := "dist"
 
 # Every platform a binary is published for.
@@ -26,18 +26,18 @@ setup:
 # Build every target into dist/.
 dist: clean-dist (build "x86_64-unknown-linux-gnu") (build "aarch64-unknown-linux-gnu") (build "x86_64-apple-darwin") (build "aarch64-apple-darwin") (build "x86_64-pc-windows-gnu")
 
-# Build one target and copy its binary into dist/ as runbook-<target>[.exe].
+# Build one target and copy each binary into dist/ as <bin>-<target>[.exe].
 build target: _make-dist
-    cargo zigbuild --release --locked --package {{ package }} --target {{ target }}
+    cargo zigbuild --release --locked {{ prepend("--package ", bins) }} --target {{ target }}
     just _copy {{ target }} {{ if target =~ 'windows' { ".exe" } else { "" } }}
 
 [unix]
 _copy target ext="":
-    cp "target/{{ target }}/release/{{ bin }}{{ ext }}" "{{ dist }}/{{ bin }}-{{ target }}{{ ext }}"
+    for bin in {{ bins }}; do cp "target/{{ target }}/release/$bin{{ ext }}" "{{ dist }}/$bin-{{ target }}{{ ext }}"; done
 
 [windows]
 _copy target ext="":
-    Copy-Item -Force "target/{{ target }}/release/{{ bin }}{{ ext }}" "{{ dist }}/{{ bin }}-{{ target }}{{ ext }}"
+    foreach ($bin in "{{ bins }}".Split(" ")) { Copy-Item -Force "target/{{ target }}/release/$bin{{ ext }}" "{{ dist }}/$bin-{{ target }}{{ ext }}" }
 
 [unix]
 _make-dist:

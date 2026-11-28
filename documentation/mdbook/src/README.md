@@ -14,8 +14,10 @@ does that through tooling for Claude Code: MCP servers, skills and agents.
 | [mdbook-steps](mdbook-steps/README.md) | Skill | Draws each numbered step of a procedure as its own card. |
 | [mdbook-expected](mdbook-expected/README.md) | Skill | Draws expected output and expected results as yellow boxes. |
 | [mdbook-source](mdbook-source/README.md) | Skill | Draws files, lines to append and snippets with their path in a header. |
+| [mdbook-manual-tests](mdbook-manual-tests/README.md) | Skill | Writes a Manual Testing section: a directory per feature, a page per test. |
+| [mdbook-manual-tests-checker](mdbook-manual-tests/README.md#the-checker) | Agent | Reviews the manual test pages Claude writes, run by the skill's Stop hook. |
 
-There are no MCP servers or agents yet.
+There are no MCP servers yet.
 
 ## Where To Start
 
@@ -29,3 +31,5 @@ There are no MCP servers or agents yet.
   expected-result boxes.
 - [The mdbook-source Skill](mdbook-source/README.md) explains the source
   blocks.
+- [The mdbook-manual-tests Skill](mdbook-manual-tests/README.md) explains the
+  Manual Testing section and its checker.
