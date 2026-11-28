@@ -1,0 +1,93 @@
+---
+name: mdbook-expected
+description: Add, write and edit expected-result blocks in an mdBook — literal output in a code block marked with the expected-result class, and prose results in an [!EXPECTED] callout, each rendered as a yellow box with a header holding a collapse chevron, a tick icon and the label "Expected result". Use when adding these blocks to a book, or writing or editing a page that shows the output or result a reader should see.
+---
+
+# mdBook expected-result blocks
+
+This skill adds a box for the result a reader should see after doing
+something. It comes in two forms, and both render the same way: a yellow header
+holding a collapse chevron, a tick icon and the label "EXPECTED RESULT", above a
+pale yellow body. Neither has a copy button, because an expected result is
+read, not reused.
+
+| Markdown | Use for |
+| --- | --- |
+| ```` ```text expected-result ```` | Literal output the reader compares against. |
+| `> [!EXPECTED]` | A result described in prose. |
+
+Files in this skill, relative to this `SKILL.md`:
+
+- `assets/expected.css` — the box styles and colours.
+- `assets/expected.js` — builds the boxes.
+
+## Set up a book
+
+Confirm with the user which book to change before changing anything.
+
+1. Copy `assets/expected.css` and `assets/expected.js` into the book's
+   `assets/` directory, next to its `book.toml`.
+2. Add the CSS and JavaScript to `book.toml`, keeping every entry already there:
+
+   ```toml
+   [output.html]
+   additional-css = ["assets/expected.css"]
+   additional-js = ["assets/expected.js"]
+   ```
+
+   The order among other entries does not matter.
+3. Run `mdbook build <book>`. It must exit 0.
+
+A book that uses the mdbook-runbooks theme needs this skill for its expected
+results; the runbook theme does not draw them itself.
+
+## Write an expected result
+
+For literal output, put the fence language first, then the `expected-result`
+class:
+
+````markdown
+```text expected-result
+PASS: example.service is active.
+```
+````
+
+For a result that is a description rather than literal output, use the
+`[!EXPECTED]` callout. Put the tag on the first line, and keep the `>` marker
+on every line, including blank ones:
+
+```markdown
+> [!EXPECTED]
+>
+> The service reports `active` and listens only on `127.0.0.1:19090`.
+```
+
+- Put the expected result directly below the command or action it belongs to.
+- Prefer output captured from a real run. Mark reconstructed or illustrative
+  output as such, in a sentence below the block.
+- When a value varies between runs, such as a UUID, a timestamp or a path, say
+  so in a sentence below the block rather than inventing placeholder syntax.
+- Use `text` as the language unless the output really is in a language worth
+  highlighting, such as `json`.
+- Only results go in these blocks. Commands and configuration go in their own
+  blocks.
+
+The tag must be exactly `[!EXPECTED]`, alone on its line. Anything else, such as
+`[!EXPECT]`, renders as a plain blockquote with the tag left in it. Check every
+page you change in the built book before reporting it done.
+
+## Change the colours
+
+The box is set by CSS properties in `expected.css`: `--expected-header` and
+`--expected-header-text` for the header, `--expected-background` and
+`--expected-text` for the body, `--expected-border` for the outline,
+`--expected-hover` for the chevron on hover, and `--expected-radius` for the
+corner radius. To change them for one book, override those properties in the
+book's own stylesheet rather than editing `expected.css`, so a later update of
+the skill's files does not lose the change. Keep the header text and body text
+dark enough to read against their backgrounds.
+
+## Update a book
+
+The CSS and JavaScript in a book are copies. When this skill's versions change,
+copy them over again and rebuild. Never edit the copies in a book.

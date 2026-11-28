@@ -1,6 +1,6 @@
 ---
 name: mdbook-runbooks
-description: Set up, write, edit and check mdBook runbooks that use the runbook theme — semantic code fences (runbook-command with a command-<context> class, runbook-expected, runbook-code), coloured execution-context headers, step cards, copy and collapse buttons, failure-message discipline and admonition placement. Use when creating an mdBook for operational docs, adding the runbook theme to an existing book, adding or changing execution contexts, writing or editing any page in a book that has a runbook/ directory beside book.toml, or checking such a book.
+description: Set up, write, edit and check mdBook runbooks that use the runbook theme — semantic code fences (runbook-command with a command-<context> class, runbook-code), coloured execution-context headers, copy and collapse buttons, failure-message discipline and admonition placement. Use when creating an mdBook for operational docs, adding the runbook theme to an existing book, adding or changing execution contexts, writing or editing any page in a book that has a runbook/ directory beside book.toml, or checking such a book.
 ---
 
 # mdBook runbooks
@@ -44,13 +44,18 @@ book or convert an existing one, before changing anything.
    `.claude/skills/mdbook-runbooks/bin/runbook generate --book <book>`. Commit the
    generated `runbook-contexts.js`: `mdbook build` does not run `generate`, and
    `check` fails when the file is stale.
-5. **Mermaid (optional).** If the user wants diagrams, run
+5. **Step cards and expected results.** The theme draws neither numbered steps
+   as cards nor expected-result boxes; the mdbook-steps and mdbook-expected
+   skills do. Set both up in the same book, following each one's `SKILL.md`,
+   unless the user does not want them. Pages that show expected output need
+   mdbook-expected.
+6. **Mermaid (optional).** If the user wants diagrams, run
    `mdbook-mermaid install <book>`. It writes its own JavaScript files and
    `book.toml` entries; do not copy Mermaid files by hand.
-6. **Verify.** Run `mdbook build <book>`, then
+7. **Verify.** Run `mdbook build <book>`, then
    `.claude/skills/mdbook-runbooks/bin/runbook check --book <book>`. Both must
    exit 0.
-7. **Build integration.** `check` only protects the book if it runs on every
+8. **Build integration.** `check` only protects the book if it runs on every
    build. Propose adding it to the repository's build or CI next to
    `mdbook build`, and propose ignoring the build output (`<book>/book/`) in
    `.gitignore`. Make those changes only once the user agrees.
@@ -108,3 +113,12 @@ before reporting the page complete.
 skill's versions change, copy them over again, then run `generate` and `check`.
 Never edit the copies in a book. A change belongs in this skill, or it is lost
 on the next update.
+
+Step cards and expected results used to be part of `runbook.js` and
+`runbook.css`, and are now the mdbook-steps and mdbook-expected skills. A book
+updated from those older copies loses both until those skills are set up in it,
+so set them up in the same change, unless the user does not want them.
+
+Expected-output fences also change class: every `runbook-expected` becomes
+`expected-result`, as in ```` ```text expected-result ````. `check` reports each
+`runbook-expected` fence left in the book. `[!EXPECTED]` callouts are unchanged.

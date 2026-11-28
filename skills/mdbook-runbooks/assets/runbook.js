@@ -3,11 +3,8 @@
 /*
  * Runbook enhancements for mdBook.
  *
- * - Wraps each numbered "### N." step under "## Procedure" in a step card.
  * - Gives every `runbook-command` block a header naming its execution context,
  *   coloured from that context's definition, plus copy and collapse buttons.
- * - Gives `runbook-expected` blocks and `[!EXPECTED]` callouts an
- *   "Expected result" header with a collapse button and no copy button.
  * - Gives `runbook-code` blocks a "Code block" header with copy and collapse.
  *
  * Execution contexts come from window.RUNBOOK_CONTEXTS, which runbook-contexts.js
@@ -32,38 +29,6 @@ function loadContexts() {
   }
 
   return new Map(definitions.map((context) => [CONTEXT_CLASS_PREFIX + context.id, context]));
-}
-
-function initializeProcedureSteps() {
-  for (const heading of document.querySelectorAll("main h2")) {
-    if (heading.textContent.trim().toLowerCase() !== "procedure") {
-      continue;
-    }
-
-    let node = heading.nextElementSibling;
-    let step = null;
-
-    while (node && node.tagName !== "H2") {
-      const next = node.nextElementSibling;
-
-      if (node.tagName === "H3" && /^\d+\./.test(node.textContent.trim())) {
-        step = document.createElement("section");
-        step.className = "runbook-step";
-
-        if (node.id) {
-          step.setAttribute("aria-labelledby", node.id);
-        }
-
-        node.before(step);
-      }
-
-      if (step) {
-        step.append(node);
-      }
-
-      node = next;
-    }
-  }
 }
 
 function createCollapseButton(target, label, container) {
@@ -239,43 +204,6 @@ function initializeCommands(contexts) {
   }
 }
 
-function initializeExpectedCode() {
-  for (const code of document.querySelectorAll("pre > code.runbook-expected")) {
-    const pre = code.parentElement;
-
-    if (!pre || pre.closest(".runbook-expected-container")) {
-      continue;
-    }
-
-    const container = document.createElement("div");
-    container.className = "runbook-expected-container";
-    pre.classList.add("runbook-console");
-    pre.before(container);
-    container.append(createHeader("Expected result", pre, container), pre);
-  }
-}
-
-function initializeExpectedProse() {
-  for (const quote of document.querySelectorAll("main blockquote")) {
-    const marker = quote.firstElementChild;
-
-    if (!marker || marker.textContent.trim() !== "[!EXPECTED]") {
-      continue;
-    }
-
-    marker.remove();
-    const content = document.createElement("div");
-    content.className = "runbook-expected-content";
-
-    while (quote.firstChild) {
-      content.append(quote.firstChild);
-    }
-
-    quote.className = "runbook-expected-container runbook-expected-prose";
-    quote.append(createHeader("Expected result", content, quote), content);
-  }
-}
-
 function initializeCodeSamples() {
   for (const code of document.querySelectorAll("pre > code.runbook-code")) {
     const pre = code.parentElement;
@@ -292,9 +220,6 @@ function initializeCodeSamples() {
 }
 
 try {
-  initializeProcedureSteps();
-  initializeExpectedCode();
-  initializeExpectedProse();
   initializeCodeSamples();
   initializeCommands(loadContexts());
 } catch (error) {

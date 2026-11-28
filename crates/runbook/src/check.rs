@@ -13,7 +13,10 @@ const CONTEXT_PREFIX: &str = "command-";
 const ROLE_PREFIX: &str = "runbook-";
 const ROLE_COMMAND: &str = "runbook-command";
 /// Sorted, because messages list them in this order.
-const ROLES: [&str; 3] = ["runbook-code", "runbook-command", "runbook-expected"];
+const ROLES: [&str; 2] = ["runbook-code", "runbook-command"];
+/// The expected-output role the theme used to draw. It is now the
+/// mdbook-expected skill's `expected-result` class.
+const RETIRED_EXPECTED_ROLE: &str = "runbook-expected";
 /// Sorted, because messages list them in this order.
 const ADMONITIONS: [&str; 6] = ["CAUTION", "EXPECTED", "IMPORTANT", "NOTE", "TIP", "WARNING"];
 const SUMMARY: &str = "SUMMARY.md";
@@ -154,7 +157,15 @@ fn check_fence(
         .collect();
 
     for role in &roles {
-        if !ROLES.contains(role) {
+        if *role == RETIRED_EXPECTED_ROLE {
+            report.add(
+                page,
+                Some(fence.line),
+                format!(
+                    "'{role}' is no longer a runbook role; expected output uses the mdbook-expected skill's 'expected-result' class (for example ```text expected-result)."
+                ),
+            );
+        } else if !ROLES.contains(role) {
             report.add(
                 page,
                 Some(fence.line),

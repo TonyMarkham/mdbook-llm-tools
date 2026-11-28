@@ -96,9 +96,12 @@ over again.
 
 ## Changing The Colours
 
-Each OS has five colours, set as CSS properties:
-`--os-shell-<os>-background`, `-header`, `-border`, `-text` and `-hover`, where
-`<os>` is `linux`, `macos` or `windows`. To change them for one book, override
+Each OS has six colours, set as CSS properties:
+`--os-shell-<os>-header` and `-header-text` for the header,
+`-background` and `-text` for the code body, `-border` for the outline and
+`-hover` for the header buttons on hover, where `<os>` is `linux`, `macos` or
+`windows`. `--os-shell-radius` sets the corner radius of every block. To change
+them for one book, override
 those properties in the book's own stylesheet rather than editing
 `os-shells.css`.
 

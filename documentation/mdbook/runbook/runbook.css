@@ -26,11 +26,7 @@
   --runbook-console-default-border: #4d4d4d;
   --runbook-console-default-text: #ffffff;
   --runbook-console-default-hover: #333333;
-  --runbook-console-expected-background: #edf2f7;
-  --runbook-console-expected-header: #d4dde7;
-  --runbook-console-expected-border: #738597;
-  --runbook-console-expected-text: #17212b;
-  --runbook-console-expected-hover: #becbd8;
+  --runbook-console-invalid-background: #edf2f7;
   --runbook-space-1: 0.4rem;
   --runbook-space-2: 0.8rem;
   --runbook-space-3: 1.2rem;
@@ -191,28 +187,6 @@ body {
   border-top: 0;
 }
 
-/* A numbered step under "## Procedure", wrapped by runbook.js. */
-.content .runbook-step {
-  margin-block: var(--runbook-space-6);
-  padding: 0 var(--runbook-space-5) var(--runbook-space-5);
-  overflow: hidden;
-  border: 1px solid var(--runbook-border);
-  border-left: 4px solid var(--runbook-red);
-  background: var(--runbook-background);
-}
-
-.content .runbook-step > h3:first-child {
-  margin: 0 calc(-1 * var(--runbook-space-5)) var(--runbook-space-5);
-  padding: var(--runbook-space-3) var(--runbook-space-5);
-  border: 0;
-  border-bottom: 1px solid var(--runbook-border);
-  background: var(--runbook-background-subtle);
-}
-
-.content .runbook-step > :last-child {
-  margin-bottom: 0;
-}
-
 .content p,
 .content li {
   line-height: 1.55;
@@ -250,7 +224,6 @@ body {
 /* Shared block chrome: header bar, collapse toggle, copy button. */
 
 .runbook-command-container,
-.runbook-expected-container,
 .runbook-code-container {
   max-width: 100%;
   margin-block: var(--runbook-space-4);
@@ -309,7 +282,6 @@ body {
 }
 
 .runbook-command-container.is-collapsed .runbook-block-header,
-.runbook-expected-container.is-collapsed .runbook-block-header,
 .runbook-code-container.is-collapsed .runbook-block-header {
   border-bottom-width: 1px;
 }
@@ -374,47 +346,8 @@ body {
 .runbook-command-container--invalid .runbook-block-header,
 .runbook-command-container--invalid .runbook-console {
   border-color: var(--runbook-red);
-  background: var(--runbook-console-expected-background);
+  background: var(--runbook-console-invalid-background);
   color: var(--runbook-red);
-}
-
-/* Expected results: literal output fences and [!EXPECTED] callouts. */
-
-.runbook-expected-container,
-.content blockquote.runbook-expected-container {
-  margin-block: var(--runbook-space-4);
-  padding: 0;
-  border: 0;
-  background: transparent;
-}
-
-.runbook-expected-container .runbook-block-header {
-  border-color: var(--runbook-console-expected-border);
-  background: var(--runbook-console-expected-header);
-  color: var(--runbook-console-expected-text);
-}
-
-.runbook-expected-container .runbook-console {
-  border-color: var(--runbook-console-expected-border);
-  background: var(--runbook-console-expected-background);
-  color: var(--runbook-console-expected-text);
-}
-
-.runbook-expected-container .runbook-block-toggle:hover,
-.runbook-expected-container .runbook-block-toggle:focus-visible {
-  background: var(--runbook-console-expected-hover);
-}
-
-.runbook-expected-content {
-  padding: var(--runbook-space-4);
-  border: 1px solid var(--runbook-console-expected-border);
-  border-top: 0;
-  background: var(--runbook-console-expected-background);
-  color: var(--runbook-console-expected-text);
-}
-
-.runbook-expected-content > :last-child {
-  margin-bottom: 0;
 }
 
 /* Non-executable code: configuration the operator reproduces by hand. */

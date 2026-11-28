@@ -11,14 +11,16 @@ conventions for writing pages in it.
 - **Coloured execution-context headers.** Every command block names where it
   runs (a machine and account, the local workstation, or an LLM agent) in a
   coloured header, so the reader never has to guess.
-- **Step cards.** Each numbered `### N.` step under `## Procedure` renders as
-  its own card.
 - **Copy and collapse buttons.** Commands and configuration get a copy button.
   Expected output does not, because it is read rather than reused.
-- **Expected-result boxes.** Literal output and `[!EXPECTED]` callouts render
-  in a distinct style.
 - **A checker.** `runbook check` enforces the mechanical conventions at
   build time, including links inside pages, which mdBook itself never checks.
+
+Numbered steps are drawn as cards by a separate skill,
+[mdbook-steps](../mdbook-steps/README.md), and expected output and
+`[!EXPECTED]` callouts by another,
+[mdbook-expected](../mdbook-expected/README.md). Claude Code sets both up
+alongside the theme.
 
 ## Files In The Skill
 

@@ -4,27 +4,32 @@
  * os-shells.js wraps every `shell-linux`, `shell-macos` and `shell-windows`
  * code block in a container with a coloured header: collapse chevron, OS
  * icon, label and copy button. Override any --os-shell-* property in a book's
- * own stylesheet to change the colours.
+ * own stylesheet to change the colours or the corner radius.
  */
 
 :root {
-  --os-shell-linux-background: #3d2c00;
-  --os-shell-linux-header: #2b1f00;
-  --os-shell-linux-border: #1f1600;
-  --os-shell-linux-text: #fff3d6;
-  --os-shell-linux-hover: #5c4300;
+  --os-shell-radius: 1.2rem;
 
-  --os-shell-macos-background: #2e2e33;
-  --os-shell-macos-header: #1f1f23;
-  --os-shell-macos-border: #141417;
-  --os-shell-macos-text: #f2f2f7;
-  --os-shell-macos-hover: #48484f;
+  --os-shell-linux-background: #f5ae8f;
+  --os-shell-linux-header: #c7461a;
+  --os-shell-linux-border: #c7461a;
+  --os-shell-linux-text: #4a1806;
+  --os-shell-linux-header-text: #ffffff;
+  --os-shell-linux-hover: #a33915;
 
-  --os-shell-windows-background: #0a3d6b;
-  --os-shell-windows-header: #072b4d;
-  --os-shell-windows-border: #051f38;
-  --os-shell-windows-text: #e6f2ff;
-  --os-shell-windows-hover: #11568f;
+  --os-shell-macos-background: #b5b5ba;
+  --os-shell-macos-header: #68686d;
+  --os-shell-macos-border: #68686d;
+  --os-shell-macos-text: #1c1c1e;
+  --os-shell-macos-header-text: #ffffff;
+  --os-shell-macos-hover: #555559;
+
+  --os-shell-windows-background: #8cc8f0;
+  --os-shell-windows-header: #0078d4;
+  --os-shell-windows-border: #0078d4;
+  --os-shell-windows-text: #0b2a45;
+  --os-shell-windows-header-text: #ffffff;
+  --os-shell-windows-hover: #0062ae;
 
   --os-shell-invalid: #ee0000;
   --os-shell-invalid-background: #edf2f7;
@@ -40,6 +45,7 @@
   --os-shell-header: var(--os-shell-linux-header);
   --os-shell-border: var(--os-shell-linux-border);
   --os-shell-text: var(--os-shell-linux-text);
+  --os-shell-header-text: var(--os-shell-linux-header-text);
   --os-shell-hover: var(--os-shell-linux-hover);
 }
 
@@ -48,6 +54,7 @@
   --os-shell-header: var(--os-shell-macos-header);
   --os-shell-border: var(--os-shell-macos-border);
   --os-shell-text: var(--os-shell-macos-text);
+  --os-shell-header-text: var(--os-shell-macos-header-text);
   --os-shell-hover: var(--os-shell-macos-hover);
 }
 
@@ -56,6 +63,7 @@
   --os-shell-header: var(--os-shell-windows-header);
   --os-shell-border: var(--os-shell-windows-border);
   --os-shell-text: var(--os-shell-windows-text);
+  --os-shell-header-text: var(--os-shell-windows-header-text);
   --os-shell-hover: var(--os-shell-windows-hover);
 }
 
@@ -65,6 +73,7 @@
   --os-shell-header: var(--os-shell-invalid-background);
   --os-shell-border: var(--os-shell-invalid);
   --os-shell-text: var(--os-shell-invalid);
+  --os-shell-header-text: var(--os-shell-invalid);
   --os-shell-hover: var(--os-shell-invalid-background);
 }
 
@@ -75,12 +84,14 @@
   justify-content: space-between;
   border: 1px solid var(--os-shell-border);
   border-bottom: 0;
+  border-radius: var(--os-shell-radius) var(--os-shell-radius) 0 0;
   background: var(--os-shell-header);
-  color: var(--os-shell-text);
+  color: var(--os-shell-header-text);
 }
 
 .os-shell-container.is-collapsed .os-shell-header {
   border-bottom-width: 1px;
+  border-radius: var(--os-shell-radius);
 }
 
 .os-shell-heading {
@@ -103,7 +114,14 @@
   width: 4rem;
   padding: 0;
   place-items: center;
-  border-right: 1px solid currentColor;
+  border-right: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  /* Inside the header's 1px border, so the hover background follows its
+     rounded corner. */
+  border-top-left-radius: calc(var(--os-shell-radius) - 1px);
+}
+
+.os-shell-container.is-collapsed .os-shell-toggle {
+  border-bottom-left-radius: calc(var(--os-shell-radius) - 1px);
 }
 
 /* The icon arrives after the header is built; its space is reserved so the
@@ -141,7 +159,12 @@
   gap: 0.8rem;
   align-items: center;
   padding-inline: 1.2rem;
-  border-left: 1px solid currentColor;
+  border-left: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  border-top-right-radius: calc(var(--os-shell-radius) - 1px);
+}
+
+.os-shell-container.is-collapsed .os-shell-copy {
+  border-bottom-right-radius: calc(var(--os-shell-radius) - 1px);
 }
 
 .os-shell-toggle:hover,
@@ -158,7 +181,7 @@
   overflow-x: auto;
   border: 1px solid var(--os-shell-border);
   border-top: 0;
-  border-radius: 0;
+  border-radius: 0 0 var(--os-shell-radius) var(--os-shell-radius);
   background: var(--os-shell-background);
   color: var(--os-shell-text);
   font-size: 1.4rem;

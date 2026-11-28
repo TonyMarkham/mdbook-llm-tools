@@ -9,3 +9,5 @@
   - [Checking A Book](mdbook-runbooks/checking-a-book.md)
   - [Authoring Conventions](mdbook-runbooks/authoring-conventions.md)
 - [The mdbook-os-shells Skill](mdbook-os-shells/README.md)
+- [The mdbook-steps Skill](mdbook-steps/README.md)
+- [The mdbook-expected Skill](mdbook-expected/README.md)

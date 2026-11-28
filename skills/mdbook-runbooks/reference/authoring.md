@@ -25,7 +25,7 @@ One line saying what this step accomplishes and why it happens here.
 printf 'Action\n'
 ```
 
-```text runbook-expected
+```text expected-result
 Action
 ```
 
@@ -34,8 +34,9 @@ Action
 [Next runbook title](next-runbook.md)
 ````
 
-- Steps are `### N.` headings under `## Procedure`. The theme wraps each one in
-  a step card; a heading that does not start with a number is not a step.
+- Steps are `### N.` headings under `## Procedure`. A heading that does not
+  start with a number is not a step. The mdbook-steps skill draws each step as
+  a card; its `SKILL.md` has the full rules.
 - The final step of a chapter that is part of a sequence is `Continue`, holding
   a link to the next chapter.
 - Do not add empty prerequisites, metadata, rollback or troubleshooting
@@ -49,10 +50,10 @@ The language always comes first.
 | Role class | Meaning | Copy button |
 | --- | --- | --- |
 | `runbook-command` | A command the reader runs. Needs exactly one execution context class. | Yes |
-| `runbook-expected` | Literal output the reader compares against. | No |
 | `runbook-code` | Configuration or sample data the reader reproduces by hand. | Yes |
 
-A fence has at most one role class.
+A fence has at most one role class. Expected output is not a runbook role; see
+[Expected output](#expected-output).
 
 ### Execution contexts
 
@@ -82,6 +83,15 @@ Pick the fence language for syntax highlighting rather than defaulting to
 `json`, `toml` and so on. Use `text` only when nothing better applies.
 
 ### Expected output
+
+Literal output the reader compares against goes in a fence with the
+`expected-result` class, directly below its command. It has no copy button,
+because output is read rather than reused. The mdbook-expected skill draws it;
+its `SKILL.md` has the full rules.
+
+```text expected-result
+Action
+```
 
 Prefer output captured from a real run. When a value varies between runs (a
 UUID, a timestamp, a fingerprint), say so in a sentence below the block rather
@@ -171,7 +181,7 @@ export C_RESET=$'\033[0m'
 | `IMPORTANT` | Information the reader must not overlook |
 | `WARNING` | A risky condition that requires attention |
 | `CAUTION` | A potentially destructive outcome or a reason to stop |
-| `EXPECTED` | A prose expected result (theme-specific) |
+| `EXPECTED` | A prose expected result (drawn by the mdbook-expected skill) |
 
 Any other tag renders as a plain blockquote, and the checker rejects it. Write
 the tag as the first line of a blockquote, and keep the `>` marker on every

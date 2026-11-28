@@ -63,7 +63,8 @@ from disk shows the blocks without icons.
 - When a command differs between operating systems, give one block per OS, in
   the order Linux, macOS, Windows, and leave out any OS the step does not
   apply to.
-- Only commands go in a shell block. Expected output and file contents go in
+- Only commands go in a shell block. Expected output goes in an
+  `expected-result` block from the mdbook-expected skill, and file contents in
   ordinary code blocks.
 
 A block with an unknown shell class, such as `shell-mac`, or with more than one,
@@ -72,9 +73,12 @@ built book before reporting it done.
 
 ## Change the colours
 
-Each OS has five colours, set as CSS properties in `os-shells.css`:
-`--os-shell-<os>-background`, `-header`, `-border`, `-text` and `-hover`, where
-`<os>` is `linux`, `macos` or `windows`. To change them for one book, override
+Each OS has six colours, set as CSS properties in `os-shells.css`:
+`--os-shell-<os>-header` and `-header-text` for the header,
+`-background` and `-text` for the code body, `-border` for the outline and
+`-hover` for the header buttons on hover, where `<os>` is `linux`, `macos` or
+`windows`. `--os-shell-radius` sets the corner radius of every block. To change
+them for one book, override
 those properties in the book's own stylesheet rather than editing
 `os-shells.css`, so a later update of the skill's files does not lose the change.
 

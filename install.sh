@@ -9,6 +9,8 @@
 # Installs into <repo>/.claude/skills/:
 #   mdbook-runbooks/    the skill, plus bin/runbook for this platform
 #   mdbook-os-shells/   the skill
+#   mdbook-steps/       the skill
+#   mdbook-expected/    the skill
 #
 # The bin/ directory gets its own .gitignore, so the binary is never
 # committed. Skill files are overwritten with the versions at <ref>.
@@ -48,6 +50,12 @@ mdbook-os-shells/assets/highlight.js
 mdbook-os-shells/assets/icons/linux.svg
 mdbook-os-shells/assets/icons/macos.svg
 mdbook-os-shells/assets/icons/windows.svg
+mdbook-steps/SKILL.md
+mdbook-steps/assets/steps.css
+mdbook-steps/assets/steps.js
+mdbook-expected/SKILL.md
+mdbook-expected/assets/expected.css
+mdbook-expected/assets/expected.js
 "
 
 fail() {
@@ -62,7 +70,7 @@ usage: install.sh [--ref <git ref>] [--repo <path>]
   --ref <git ref>   branch, tag or commit of mdbook-llm-tools to install from (default: main)
   --repo <path>     git repository to install into (default: the current one)
 
-Installs the mdbook-runbooks and mdbook-os-shells skills into <repo>/${SKILLS_DIR}/.
+Installs the mdbook-runbooks, mdbook-os-shells, mdbook-steps and mdbook-expected skills into <repo>/${SKILLS_DIR}/.
 EOF
 }
 
@@ -168,5 +176,5 @@ cp "${TMP_DIR}/${BINARY}" "${BIN_DIR}/.${BINARY}.tmp" ||
 mv -f "${BIN_DIR}/.${BINARY}.tmp" "${BIN_DIR}/${BINARY}" ||
   fail "could not move the binary into place at ${BIN_DIR}/${BINARY}."
 
-printf '%sPASS: installed mdbook-runbooks and mdbook-os-shells to %s%s\n' \
+printf '%sPASS: installed mdbook-runbooks, mdbook-os-shells, mdbook-steps and mdbook-expected to %s%s\n' \
   "${C_GREEN:-}" "${REPO_ROOT}/${SKILLS_DIR}" "${C_RESET:-}"

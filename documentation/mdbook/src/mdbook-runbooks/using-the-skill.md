@@ -27,8 +27,12 @@ When asked to set up a book, Claude Code:
 3. Copies the theme files into `<book>/runbook/`.
 4. Agrees the [execution contexts](execution-contexts.md) with you and writes
    them to `runbook-contexts.json`.
-5. Runs `runbook generate`, `mdbook build` and `runbook check`.
-6. Proposes running the check in your build or CI, and ignoring the build
+5. Sets up the [mdbook-steps](../mdbook-steps/README.md) and
+   [mdbook-expected](../mdbook-expected/README.md) skills in the same book, so
+   numbered steps render as cards and expected results as boxes, unless you do
+   not want them.
+6. Runs `runbook generate`, `mdbook build` and `runbook check`.
+7. Proposes running the check in your build or CI, and ignoring the build
    output in `.gitignore`. It changes neither without your agreement.
 
 ## Writing A Page
@@ -44,3 +48,11 @@ The theme files in a book are copies. When the skill changes, ask Claude Code
 to update the theme in the book. It copies the new files over, then runs
 `generate` and `check`. Never edit the copies in a book; a change belongs in
 the skill, or the next update loses it.
+
+Step cards and expected results used to be part of the theme files, and are
+now the [mdbook-steps](../mdbook-steps/README.md) and
+[mdbook-expected](../mdbook-expected/README.md) skills. Updating a book from
+the older theme files removes both, so Claude Code sets those skills up in the
+same change unless you do not want them. It also changes every
+`runbook-expected` fence to `expected-result`, which `runbook check` reports
+until it is done.

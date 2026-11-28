@@ -9,7 +9,8 @@ skill.
 ## Page Structure
 
 - A page has `## Purpose` and, for an operational runbook, `## Procedure`.
-- Steps are numbered `### N.` headings under `## Procedure`.
+- Steps are numbered `### N.` headings under `## Procedure`. The
+  [mdbook-steps](../mdbook-steps/README.md) skill draws each one as a card.
 - A page in a sequence ends with a `Continue` step linking to the next page.
 - Only sections with real content. No empty prerequisites, rollback or
   troubleshooting sections.
@@ -19,7 +20,6 @@ skill.
 | Role | Use | Copy button |
 | --- | --- | --- |
 | `runbook-command` | A command the reader runs, plus one `command-<id>` context. | Yes |
-| `runbook-expected` | Literal output to compare against. | No |
 | `runbook-code` | Configuration the reader reproduces by hand. | Yes |
 
 - The language always comes first, for example `bash runbook-command command-local`.
@@ -39,6 +39,9 @@ skill.
 
 ## Expected Output
 
+- Literal output goes in a `text expected-result` block directly below its
+  command, and a result described in prose in an `[!EXPECTED]` callout. The
+  [mdbook-expected](../mdbook-expected/README.md) skill draws both.
 - Prefer output captured from a real run.
 - When a value varies between runs, say so below the block.
 - Mark reconstructed or illustrative output as such.

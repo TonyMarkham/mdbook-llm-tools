@@ -1,0 +1,161 @@
+/*
+ * Expected-result blocks for mdBook.
+ *
+ * expected.js wraps every `expected-result` code block and every `[!EXPECTED]`
+ * blockquote in a container with a coloured header: collapse chevron, tick
+ * icon and label. Override any --expected-* property in a book's own
+ * stylesheet to change the colours or the corner radius.
+ */
+
+:root {
+  --expected-radius: 1.2rem;
+  --expected-header: #f2c230;
+  --expected-header-text: #3a2c00;
+  --expected-background: #fff4c2;
+  --expected-text: #3a2c00;
+  --expected-border: #c99a06;
+  --expected-hover: #d9a90f;
+}
+
+.expected-container,
+.content blockquote.expected-container {
+  max-width: 100%;
+  margin: 1.6rem 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.expected-header {
+  display: flex;
+  min-height: 4rem;
+  align-items: stretch;
+  border: 1px solid var(--expected-border);
+  border-bottom: 0;
+  border-radius: var(--expected-radius) var(--expected-radius) 0 0;
+  background: var(--expected-header);
+  color: var(--expected-header-text);
+}
+
+.expected-container.is-collapsed .expected-header {
+  border-bottom-width: 1px;
+  border-radius: var(--expected-radius);
+}
+
+.expected-toggle {
+  display: grid;
+  width: 4rem;
+  min-height: 4rem;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-right: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  /* Inside the header's 1px border, so the hover background follows its
+     rounded corner. */
+  border-top-left-radius: calc(var(--expected-radius) - 1px);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+.expected-container.is-collapsed .expected-toggle {
+  border-bottom-left-radius: calc(var(--expected-radius) - 1px);
+}
+
+.expected-toggle:hover,
+.expected-toggle:focus-visible {
+  background: var(--expected-hover);
+}
+
+.expected-icon {
+  display: inline-flex;
+  align-items: center;
+  padding-inline-start: 1.2rem;
+}
+
+.expected-icon svg {
+  width: 1.6rem;
+  height: 1.6rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.expected-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.8rem 1.2rem 0.8rem 0.8rem;
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+}
+
+/* The body: literal output, or the prose of an [!EXPECTED] callout. */
+.expected-container pre,
+.expected-content {
+  max-width: 100%;
+  margin: 0;
+  border: 1px solid var(--expected-border);
+  border-top: 0;
+  border-radius: 0 0 var(--expected-radius) var(--expected-radius);
+  background: var(--expected-background);
+  color: var(--expected-text);
+}
+
+.expected-container pre {
+  padding: 1.6rem 2.4rem;
+  overflow-x: auto;
+  font-size: 1.4rem;
+  line-height: 1.55;
+  white-space: pre;
+}
+
+.expected-container pre code,
+.expected-container pre code * {
+  background: transparent !important;
+  color: inherit !important;
+}
+
+/* An expected result is read, not copied; hide mdBook's copy button. */
+.expected-container pre > .buttons {
+  display: none;
+}
+
+.expected-content {
+  padding: 1.6rem 2.4rem;
+}
+
+.expected-content > :first-child {
+  margin-top: 0;
+}
+
+.expected-content > :last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 60rem) {
+  .expected-container pre,
+  .expected-content {
+    padding: 1.2rem;
+  }
+
+  .expected-container pre {
+    font-size: 1.3rem;
+  }
+}
+
+@media print {
+  .expected-toggle {
+    display: none;
+  }
+
+  .expected-container pre[hidden],
+  .expected-content[hidden] {
+    display: block !important;
+  }
+}
