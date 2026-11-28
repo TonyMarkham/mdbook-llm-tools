@@ -36,7 +36,8 @@ REF="${MDBOOK_LLM_TOOLS_REF:-main}"
 TARGET_REPO="${MDBOOK_LLM_TOOLS_REPO:-.}"
 
 # Every file of every skill, relative to skills/ in this repository. Raw GitHub
-# URLs cannot list a directory, so a file missing here is not installed.
+# URLs cannot list a directory, so a file missing here is not installed. Keep
+# this list the same as $SkillFiles in install.ps1.
 SKILL_FILES="
 mdbook-runbooks/SKILL.md
 mdbook-runbooks/reference/authoring.md
