@@ -1,20 +1,21 @@
 #!/bin/sh
-# Installs the runbook binary into a git repository, from this repository's
-# GitHub releases. Nothing is installed outside that repository.
+# Installs the runbook binary into a git repository, from the dist/ directory
+# of this repository on GitHub. Nothing is installed outside that repository.
 #
 #   curl -fsSL https://raw.githubusercontent.com/TonyMarkham/mdbook-llm-tools/main/install.sh | sh
-#   sh install.sh [--version <tag>] [--repo <path>]
+#   sh install.sh [--ref <git ref>] [--repo <path>]
 #
 # The binary goes to <repo>/.claude/skills/mdbook-runbooks/bin/runbook, next
 # to the skill that uses it. That bin/ directory gets its own .gitignore, so
 # the binary is never committed.
 #
 # Options (or environment variables):
-#   --version <tag>   release to install, such as v0.1.0 (RUNBOOK_VERSION, default: latest)
+#   --ref <git ref>   branch, tag or commit of mdbook-llm-tools to install from
+#                     (RUNBOOK_REF, default: main)
 #   --repo <path>     the git repository to install into (RUNBOOK_REPO, default: the
 #                     repository containing the current directory)
 #
-# RUNBOOK_BASE_URL replaces https://github.com/TonyMarkham/mdbook-llm-tools/releases,
+# RUNBOOK_BASE_URL replaces https://raw.githubusercontent.com/TonyMarkham/mdbook-llm-tools/<ref>/dist,
 # for a mirror or for testing against a local copy.
 
 set -eu
@@ -22,9 +23,8 @@ set -eu
 REPO="TonyMarkham/mdbook-llm-tools"
 BINARY="runbook"
 SKILL_BIN=".claude/skills/mdbook-runbooks/bin"
-VERSION="${RUNBOOK_VERSION:-latest}"
+REF="${RUNBOOK_REF:-main}"
 TARGET_REPO="${RUNBOOK_REPO:-.}"
-BASE_URL="${RUNBOOK_BASE_URL:-https://github.com/${REPO}/releases}"
 
 fail() {
   printf '%sFAIL: install runbook: %s%s\n' "${C_RED:-}" "$1" "${C_RESET:-}" >&2
@@ -33,9 +33,9 @@ fail() {
 
 usage() {
   cat <<EOF
-usage: install.sh [--version <tag>] [--repo <path>]
+usage: install.sh [--ref <git ref>] [--repo <path>]
 
-  --version <tag>   release to install, such as v0.1.0 (default: latest)
+  --ref <git ref>   branch, tag or commit of mdbook-llm-tools to install from (default: main)
   --repo <path>     git repository to install into (default: the current one)
 
 Installs to <repo>/${SKILL_BIN}/${BINARY}.
@@ -44,9 +44,9 @@ EOF
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
-    --version)
-      [ "$#" -ge 2 ] || fail "--version needs a release tag, such as v0.1.0."
-      VERSION="$2"
+    --ref)
+      [ "$#" -ge 2 ] || fail "--ref needs a branch, tag or commit."
+      REF="$2"
       shift 2
       ;;
     --repo)
@@ -64,6 +64,8 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 
+BASE_URL="${RUNBOOK_BASE_URL:-https://raw.githubusercontent.com/${REPO}/${REF}/dist}"
+
 command -v git >/dev/null 2>&1 ||
   fail "needs git to find the repository to install into."
 
@@ -74,15 +76,14 @@ OS="$(uname -s)"
 ARCH="$(uname -m)"
 case "${OS}/${ARCH}" in
   Linux/x86_64 | Linux/amd64) TARGET="x86_64-unknown-linux-gnu" ;;
-  *) fail "no prebuilt binary for ${OS}/${ARCH} yet; only Linux x86_64 is published." ;;
+  Linux/aarch64 | Linux/arm64) TARGET="aarch64-unknown-linux-gnu" ;;
+  Darwin/x86_64) TARGET="x86_64-apple-darwin" ;;
+  Darwin/arm64 | Darwin/aarch64) TARGET="aarch64-apple-darwin" ;;
+  *) fail "no binary for ${OS}/${ARCH}; install.sh supports Linux and macOS on x86_64 and arm64." ;;
 esac
 
 ASSET="${BINARY}-${TARGET}"
-if [ "$VERSION" = "latest" ]; then
-  URL="${BASE_URL}/latest/download/${ASSET}"
-else
-  URL="${BASE_URL}/download/${VERSION}/${ASSET}"
-fi
+URL="${BASE_URL}/${ASSET}"
 
 download() {
   if command -v curl >/dev/null 2>&1; then
@@ -101,7 +102,7 @@ trap 'exit 143' TERM
 
 printf '  downloading %s\n' "$URL"
 download "$URL" "${TMP_DIR}/${BINARY}" ||
-  fail "could not download ${URL}; check that release '${VERSION}' is published and has ${ASSET}."
+  fail "could not download ${URL}; check that '${REF}' exists and has dist/${ASSET}."
 
 chmod 0755 "${TMP_DIR}/${BINARY}" ||
   fail "could not make the downloaded binary executable."
