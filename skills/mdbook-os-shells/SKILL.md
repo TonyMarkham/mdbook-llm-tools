@@ -1,19 +1,20 @@
 ---
 name: mdbook-os-shells
-description: Add, write and edit cross-platform shell code blocks in an mdBook — Linux, macOS and Windows blocks marked with a shell-linux, shell-macos or shell-windows class, each rendered with a coloured header holding a collapse chevron, the OS icon, a label and a copy button. Use when adding these blocks to a book, or writing or editing a page that shows the same command for different operating systems.
+description: Add, write and edit cross-platform shell code blocks in an mdBook — Linux, macOS and Windows blocks marked with a shell-linux, shell-macos or shell-windows class, and shell-all for a command that is the same on all three, each rendered with a coloured header holding a collapse chevron, the OS icon (all three for shell-all), a label and a copy button. Use when adding these blocks to a book, or writing or editing a page that shows the same command for different operating systems.
 ---
 
 # mdBook OS shell blocks
 
-This skill adds three code block types to an mdBook, one per operating system.
-Each renders with a coloured header: a collapse chevron, the OS icon, a label
-and a copy button.
+This skill adds four code block types to an mdBook: one per operating system,
+and one for a command that is the same on all three. Each renders with a
+coloured header: a collapse chevron, the OS icon, a label and a copy button.
 
 | Fence | Header |
 | --- | --- |
 | ```` ```bash shell-linux ```` | Linux icon, "LINUX" |
 | ```` ```zsh shell-macos ```` | Apple icon, "MACOS" |
 | ```` ```powershell shell-windows ```` | Windows icon, "WINDOWS" |
+| ```` ```bash shell-all ```` | All three icons, "ALL PLATFORMS", in maroon |
 
 Files in this skill, relative to this `SKILL.md`:
 
@@ -57,12 +58,18 @@ from disk shows the blocks without icons.
 ## Write a shell block
 
 - The fence language comes first, then exactly one shell class:
-  `shell-linux`, `shell-macos` or `shell-windows`.
+  `shell-linux`, `shell-macos`, `shell-windows` or `shell-all`.
 - Use the standard language for the shell: `bash` for Linux, `zsh` or `bash`
-  for macOS, and `powershell` for Windows.
+  for macOS, and `powershell` for Windows. For `shell-all`, the language only
+  sets the highlighting; `bash` is usual.
 - When a command differs between operating systems, give one block per OS, in
   the order Linux, macOS, Windows, and leave out any OS the step does not
   apply to.
+- When a command is exactly the same on Linux, macOS and Windows, give one
+  `shell-all` block instead of three identical ones. It must also behave the
+  same, and print the same, in bash, zsh and PowerShell: a glob, a quote or a
+  `$variable` often does not. Use it only when the step applies to all three;
+  when it applies to two, give their two blocks.
 - Only commands go in a shell block. Expected output goes in an
   `expected-result` block from the mdbook-expected skill, and file contents in
   a `source` block from the mdbook-source skill.
@@ -73,11 +80,11 @@ built book before reporting it done.
 
 ## Change the colours
 
-Each OS has six colours, set as CSS properties in `os-shells.css`:
+Each block type has six colours, set as CSS properties in `os-shells.css`:
 `--os-shell-<os>-header` and `-header-text` for the header,
 `-background` and `-text` for the code body, `-border` for the outline and
-`-hover` for the header buttons on hover, where `<os>` is `linux`, `macos` or
-`windows`. `--os-shell-radius` sets the corner radius of every block. To change
+`-hover` for the header buttons on hover, where `<os>` is `linux`, `macos`,
+`windows` or `all`. `--os-shell-radius` sets the corner radius of every block. To change
 them for one book, override
 those properties in the book's own stylesheet rather than editing
 `os-shells.css`, so a later update of the skill's files does not lose the change.

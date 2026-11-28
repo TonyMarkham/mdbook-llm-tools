@@ -63,14 +63,21 @@ Review every changed file, and also everything a change can break:
   of them says why; elevated or destructive steps have their callout above the
   command; Cleanup restores everything Setup recorded, can run after a failed
   test, and ends with a way to confirm the machine is back as it was.
-- **Platforms.** Report any page, section, step or block of prose repeated
-  once per platform where only a command or result differs, and any command,
-  result or file repeated identically in an OS block for every platform the
-  test applies to, which belongs in a single block with no OS class. Identical
-  blocks for only some of those platforms, such as Linux and macOS when Windows
-  differs, are correct. Report a command written once that would behave
-  differently in bash, zsh or PowerShell, and a per-platform result or source
-  block with no line naming its platform.
+- **Platforms.** Report:
+  - any page, section, step or block of prose repeated once per platform where
+    only a command or result differs;
+  - any command that is not in an mdbook-os-shells block;
+  - a command repeated identically in `shell-linux`, `shell-macos` and
+    `shell-windows` blocks, which belongs in one `shell-all` block;
+  - a `shell-all` block on a test that does not apply to all three platforms,
+    or one whose command would behave or print differently in bash, zsh or
+    PowerShell;
+  - a result or file repeated identically once per platform, which belongs in
+    one block; and
+  - a per-platform result or source block with no line naming its platform.
+
+  Identical OS blocks for only two platforms, such as Linux and macOS when
+  Windows differs, are correct; do not report them.
 - **Expected results.** Report vague ones ("it works", "no errors"), pass
   conditions in a Purpose that no expected result checks, and any
   `expected-result` block that lacks the sentence marking it reconstructed

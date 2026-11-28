@@ -3,6 +3,7 @@
 [Home](README.md)
 
 - [Repository Layout](repository-layout.md)
+- [The mdbook-base Skill](mdbook-base/README.md)
 - [The mdbook-runbooks Skill](mdbook-runbooks/README.md)
   - [Using The Skill](mdbook-runbooks/using-the-skill.md)
   - [Execution Contexts](mdbook-runbooks/execution-contexts.md)

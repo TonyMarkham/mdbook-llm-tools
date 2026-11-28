@@ -22,7 +22,9 @@ When asked to set up a book, Claude Code:
 
 1. Confirms which directory to use, and whether to create a new book or convert
    an existing one.
-2. Writes or merges the `book.toml` settings, showing you the diff for an
+2. Sets the book up with the [mdbook-base](../mdbook-base/README.md) skill,
+   which creates it or brings it up to the base settings and wide layout, then
+   merges in the theme's own `book.toml` settings, showing you the diff for an
    existing book.
 3. Copies the theme files into `<book>/runbook/`.
 4. Agrees the [execution contexts](execution-contexts.md) with you and writes
@@ -33,8 +35,8 @@ When asked to set up a book, Claude Code:
    numbered steps render as cards, expected results as boxes and files with
    their path, unless you do not want them.
 6. Runs `runbook generate`, `mdbook build` and `runbook check`.
-7. Proposes running the check in your build or CI, and ignoring the build
-   output in `.gitignore`. It changes neither without your agreement.
+7. Proposes running the check in your build or CI. It changes nothing there
+   without your agreement.
 
 ## Writing A Page
 

@@ -9,8 +9,9 @@ does that through tooling for Claude Code: MCP servers, skills and agents.
 
 | Tool | Type | What it does |
 | --- | --- | --- |
+| [mdbook-base](mdbook-base/README.md) | Skill | Creates a book, or brings one up to the base settings and a wide layout. |
 | [mdbook-runbooks](mdbook-runbooks/README.md) | Skill | Sets up a runbook theme in an mdBook, and writes, edits and checks pages that follow its conventions. |
-| [mdbook-os-shells](mdbook-os-shells/README.md) | Skill | Adds Linux, macOS and Windows shell code blocks, each with its OS icon and colours. |
+| [mdbook-os-shells](mdbook-os-shells/README.md) | Skill | Adds Linux, macOS and Windows shell code blocks, and an all-platforms block, each with its OS icons and colours. |
 | [mdbook-steps](mdbook-steps/README.md) | Skill | Draws each numbered step of a procedure as its own card. |
 | [mdbook-expected](mdbook-expected/README.md) | Skill | Draws expected output and expected results as yellow boxes. |
 | [mdbook-source](mdbook-source/README.md) | Skill | Draws files, lines to append and snippets with their path in a header. |
@@ -22,6 +23,8 @@ There are no MCP servers yet.
 ## Where To Start
 
 - [Repository Layout](repository-layout.md) explains where everything lives.
+- [The mdbook-base Skill](mdbook-base/README.md) explains the settings and
+  layout every book starts with.
 - [The mdbook-runbooks Skill](mdbook-runbooks/README.md) explains what the
   skill gives a book and how to use it.
 - [The mdbook-os-shells Skill](mdbook-os-shells/README.md) explains the

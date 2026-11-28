@@ -10,8 +10,10 @@ you run them, comparing what you see against the expected results.
 
 It puts the tests in a Manual Testing section of an mdBook, split so that no
 page gets long: a directory per feature and a page per test. Each test is
-written once, with per-OS blocks only where a command or result differs, rather
-than once for Linux, once for macOS and once for Windows.
+written once, rather than once for Linux, once for macOS and once for Windows.
+Every command is an OS shell block, so you always see which platforms it is
+for: one `shell-all` block when it is the same on all three, and one block per
+OS when it is not.
 
 To use it, ask in plain words, for example "write manual tests for the key
 generation feature into `docs/mdbook`".
@@ -40,13 +42,18 @@ src/
 
 The full rules are in the skill's `reference/conventions.md`.
 
+The book itself comes from the [mdbook-base](../mdbook-base/README.md) skill,
+which creates it, or brings an existing one up to its settings, before the
+section is added. Among them, page headings such as each test's Setup and
+numbered steps stay out of the sidebar, and the feature sections fold.
+
 A test page uses blocks from four other skills, which the skill sets up in the
 book if it does not have them yet:
 
 | Skill | Used for |
 | --- | --- |
 | [mdbook-steps](../mdbook-steps/README.md) | The numbered steps of each test's Procedure. |
-| [mdbook-os-shells](../mdbook-os-shells/README.md) | Commands that differ between Linux, macOS and Windows. |
+| [mdbook-os-shells](../mdbook-os-shells/README.md) | Every command: one `shell-all` block when it is the same on Linux, macOS and Windows, one block per OS otherwise. |
 | [mdbook-expected](../mdbook-expected/README.md) | The expected result of each step. |
 | [mdbook-source](../mdbook-source/README.md) | Files and configuration the tester writes by hand. |
 

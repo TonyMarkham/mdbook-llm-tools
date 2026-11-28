@@ -7,6 +7,7 @@
 #   sh install.sh [--ref <git ref>] [--repo <path>]
 #
 # Installs into <repo>/.claude/skills/:
+#   mdbook-base/            the skill
 #   mdbook-runbooks/        the skill, plus bin/runbook for this platform
 #   mdbook-os-shells/       the skill
 #   mdbook-steps/           the skill
@@ -44,6 +45,9 @@ TARGET_REPO="${MDBOOK_LLM_TOOLS_REPO:-.}"
 # URLs cannot list a directory, so a file missing here is not installed. Keep
 # this list the same as $SkillFiles in install.ps1.
 SKILL_FILES="
+mdbook-base/SKILL.md
+mdbook-base/assets/book.toml
+mdbook-base/assets/layout.css
 mdbook-runbooks/SKILL.md
 mdbook-runbooks/reference/authoring.md
 mdbook-runbooks/assets/book.toml
@@ -88,8 +92,8 @@ usage: install.sh [--ref <git ref>] [--repo <path>]
   --ref <git ref>   branch, tag or commit of mdbook-llm-tools to install from (default: main)
   --repo <path>     git repository to install into (default: the current one)
 
-Installs the mdbook-runbooks, mdbook-os-shells, mdbook-steps, mdbook-expected,
-mdbook-source and mdbook-manual-tests skills into <repo>/${SKILLS_DIR}/, and the
+Installs the mdbook-base, mdbook-runbooks, mdbook-os-shells, mdbook-steps,
+mdbook-expected, mdbook-source and mdbook-manual-tests skills into <repo>/${SKILLS_DIR}/, and the
 mdbook-manual-tests-checker agent into <repo>/${AGENTS_DIR}/.
 EOF
 }
@@ -223,5 +227,5 @@ for entry in $BINARIES; do
     fail "could not move the binary into place at ${bin_dir}/${binary}."
 done
 
-printf '%sPASS: installed mdbook-runbooks, mdbook-os-shells, mdbook-steps, mdbook-expected, mdbook-source and mdbook-manual-tests to %s, and mdbook-manual-tests-checker to %s%s\n' \
+printf '%sPASS: installed mdbook-base, mdbook-runbooks, mdbook-os-shells, mdbook-steps, mdbook-expected, mdbook-source and mdbook-manual-tests to %s, and mdbook-manual-tests-checker to %s%s\n' \
   "${C_GREEN:-}" "${REPO_ROOT}/${SKILLS_DIR}" "${REPO_ROOT}/${AGENTS_DIR}" "${C_RESET:-}"

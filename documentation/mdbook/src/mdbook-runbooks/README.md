@@ -32,7 +32,7 @@ the theme.
 | `assets/runbook.js` | The page enhancements. |
 | `bin/runbook` | The context generator and the checker, put there by `install.sh`. |
 | `assets/runbook-contexts.json` | Starter execution contexts. |
-| `assets/book.toml` | Settings for a new book. |
+| `assets/book.toml` | The settings the theme adds to a book, on top of mdbook-base's. |
 
 ## Files In A Book That Uses It
 

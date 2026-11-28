@@ -6,6 +6,7 @@
 #   powershell -ExecutionPolicy Bypass -File install.ps1 [-Ref <git ref>] [-Repo <path>]
 #
 # Installs into <repo>\.claude\skills\:
+#   mdbook-base\            the skill
 #   mdbook-runbooks\        the skill, plus bin\runbook.exe
 #   mdbook-os-shells\       the skill
 #   mdbook-steps\           the skill
@@ -55,6 +56,9 @@ $DownloadAttempts = 3
 # URLs cannot list a directory, so a file missing here is not installed. Keep
 # this list the same as SKILL_FILES in install.sh.
 $SkillFiles = @(
+    "mdbook-base/SKILL.md"
+    "mdbook-base/assets/book.toml"
+    "mdbook-base/assets/layout.css"
     "mdbook-runbooks/SKILL.md"
     "mdbook-runbooks/reference/authoring.md"
     "mdbook-runbooks/assets/book.toml"
@@ -138,8 +142,8 @@ usage: install.ps1 [-Ref <git ref>] [-Repo <path>]
   -Ref <git ref>   branch, tag or commit of mdbook-llm-tools to install from (default: main)
   -Repo <path>     git repository to install into (default: the current one)
 
-Installs the mdbook-runbooks, mdbook-os-shells, mdbook-steps, mdbook-expected,
-mdbook-source and mdbook-manual-tests skills into <repo>\.claude\skills\, and the
+Installs the mdbook-base, mdbook-runbooks, mdbook-os-shells, mdbook-steps,
+mdbook-expected, mdbook-source and mdbook-manual-tests skills into <repo>\.claude\skills\, and the
 mdbook-manual-tests-checker agent into <repo>\.claude\agents\.
 "@
     return
@@ -285,7 +289,7 @@ try {
         }
     }
 
-    Write-Host "PASS: installed mdbook-runbooks, mdbook-os-shells, mdbook-steps, mdbook-expected, mdbook-source and mdbook-manual-tests to $(Join-Path $RepoRoot (ConvertTo-LocalPath $SkillsDir)), and mdbook-manual-tests-checker to $(Join-Path $RepoRoot (ConvertTo-LocalPath $AgentsDir))" -ForegroundColor Green
+    Write-Host "PASS: installed mdbook-base, mdbook-runbooks, mdbook-os-shells, mdbook-steps, mdbook-expected, mdbook-source and mdbook-manual-tests to $(Join-Path $RepoRoot (ConvertTo-LocalPath $SkillsDir)), and mdbook-manual-tests-checker to $(Join-Path $RepoRoot (ConvertTo-LocalPath $AgentsDir))" -ForegroundColor Green
 } finally {
     Remove-Item -Recurse -Force -Path $TempDir -ErrorAction SilentlyContinue
 }

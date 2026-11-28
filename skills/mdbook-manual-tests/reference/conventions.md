@@ -74,26 +74,29 @@ them.
 
 A test is written once. Platforms are never handled by repeating a page, a
 section or a whole procedure once per platform, and only what really differs
-between platforms is written per platform:
+between platforms is written per platform.
 
-- A command that differs between platforms gets one mdbook-os-shells block per
-  platform, `shell-linux`, `shell-macos` and `shell-windows`, following that
-  skill's `SKILL.md`, in the order Linux, macOS, Windows.
-- A command that is exactly the same on every platform the test applies to,
-  such as the project's own command-line tool with the same arguments, gets a
-  single block with no OS class: a plain fence such as ```` ```bash ````, or a
-  `runbook-command` block in a book that uses the mdbook-runbooks theme. Never
-  repeat such a command in one OS block per platform.
-- A command written once must behave the same, and print the same, in the
-  default shell of every platform it applies to: bash on Linux, zsh on macOS,
-  PowerShell on Windows. If it does not, for example because of a glob that
-  zsh rejects when nothing matches, it is not the same command: give it one
-  block per platform, or rewrite it so it is.
-- When some platforms share a command and another differs, such as Linux and
-  macOS sharing one and Windows needing another, the shared command is
-  repeated in an OS block for each platform that shares it. That is correct,
-  not duplication: a block carries only one OS class, and a block with none
-  would claim to apply to Windows too.
+Every command is an mdbook-os-shells block, following that skill's
+`SKILL.md`, so the tester always sees which platforms a command is for:
+
+- A command that is exactly the same on Linux, macOS and Windows, such as the
+  project's own command-line tool with the same arguments, is one `shell-all`
+  block. Use it only when the test applies to all three platforms. Never
+  repeat such a command in three OS blocks.
+- Every other command gets one block per platform the test applies to,
+  `shell-linux`, `shell-macos` and `shell-windows`, in the order Linux, macOS,
+  Windows. That includes a command that is the same on two platforms and
+  different on the third, such as Linux and macOS sharing one and Windows
+  needing another: the shared command is repeated in an OS block for each
+  platform that shares it. That is correct, not duplication: a block carries
+  only one OS class, and `shell-all` would claim Windows too.
+- A test that applies to only one or two platforms never uses `shell-all`,
+  even when its commands are the same on those platforms.
+- A `shell-all` command must behave the same, and print the same, in the
+  default shell of every platform: bash on Linux, zsh on macOS, PowerShell on
+  Windows. If it does not, for example because of a glob that zsh rejects when
+  nothing matches, or a `$variable` PowerShell reads differently, it is not the
+  same command: give it one block per platform, or rewrite it so it is.
 - Expected results and files follow the same rule: one block when they are the
   same on every platform, one per platform only when they differ. A
   per-platform block that is not an OS shell block, such as an expected result
@@ -349,9 +352,9 @@ pages under `src/manual-testing/`:
 - Every test page has all of its sections, even though `authoring.md` says not
   to add sections to fill a template. They are never empty filler here: a
   Setup or Cleanup with nothing to do says why.
-- A command written once is a `runbook-command` block whose execution context
-  is the machine the tester runs the tests on. OS shell blocks carry no
-  execution context: their OS header already says where they run.
+- Commands are mdbook-os-shells blocks, including `shell-all`, never
+  `runbook-command` blocks. They carry no execution context: their OS header
+  already says where they run, which is the tester's own machine.
 - A test page does not end with a `Continue` step. Tests are not chained
   chapters; the feature `README.md` gives their order.
 - Commands are kept as simple as the check needs, because the expected result

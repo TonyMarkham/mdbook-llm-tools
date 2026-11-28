@@ -17,8 +17,8 @@ it. A book that uses it has a `runbook/` directory next to its `book.toml`:
 
 Files in this skill, relative to this `SKILL.md`:
 
-- `assets/` holds the theme files above, plus `book.toml` (settings for a new
-  book) and a starter `runbook-contexts.json`.
+- `assets/` holds the theme files above, plus `book.toml` (the settings the
+  theme adds to a book) and a starter `runbook-contexts.json`.
 - `reference/authoring.md` holds the authoring conventions. **Read it before
   writing or editing any runbook page.**
 - `bin/runbook` is the `generate` and `check` tool. `install.sh` puts it there;
@@ -29,12 +29,12 @@ Files in this skill, relative to this `SKILL.md`:
 Confirm with the user which book directory to use, and whether to create a new
 book or convert an existing one, before changing anything.
 
-1. **Book.** For a new book, run `mdbook init <dir> --title "<title>" --ignore none`
-   (both flags keep it from prompting), then replace its `book.toml` with
-   `assets/book.toml`, keeping the title. For an existing book, merge in the settings from
+1. **Book.** Set the book up with the mdbook-base skill first, following its
+   `SKILL.md`: it creates a new book, or brings an existing one up to the base
+   settings and the wide layout. Then merge in the settings from
    `assets/book.toml` and show the user the diff. Keep any `additional-css` and
-   `additional-js` entries it already has. `runbook/runbook-contexts.js` must
-   come before `runbook/runbook.js`.
+   `additional-js` entries the book already has. `runbook/runbook-contexts.js`
+   must come before `runbook/runbook.js`.
 2. **Theme files.** Create `<book>/runbook/` and copy `runbook.css`,
    `runbook.js` and `runbook-contexts.json` into it from `assets/`.
 3. **Contexts.** Agree with the user on the machines and accounts their
@@ -59,8 +59,7 @@ book or convert an existing one, before changing anything.
    exit 0.
 8. **Build integration.** `check` only protects the book if it runs on every
    build. Propose adding it to the repository's build or CI next to
-   `mdbook build`, and propose ignoring the build output (`<book>/book/`) in
-   `.gitignore`. Make those changes only once the user agrees.
+   `mdbook build`. Make that change only once the user agrees.
 
 ## Add or change an execution context
 
@@ -115,6 +114,10 @@ before reporting the page complete.
 skill's versions change, copy them over again, then run `generate` and `check`.
 Never edit the copies in a book. A change belongs in this skill, or it is lost
 on the next update.
+
+The wide layout used to be part of `runbook.css`, and is now the mdbook-base
+skill. A book updated from an older copy loses it until mdbook-base is set up
+in it, so set that up in the same change.
 
 Step cards, expected results and code blocks used to be part of `runbook.js`
 and `runbook.css`, and are now the mdbook-steps, mdbook-expected and

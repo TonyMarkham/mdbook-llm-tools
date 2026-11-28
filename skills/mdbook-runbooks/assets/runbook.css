@@ -32,9 +32,6 @@
   --runbook-space-5: 2.4rem;
   --runbook-space-6: 3.2rem;
   --runbook-space-7: 4.8rem;
-  --sidebar-target-width: 500px;
-  --content-max-width: 115rem;
-  --page-padding: 3rem;
   --mono-font: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
 }
 
@@ -344,10 +341,6 @@ body {
 }
 
 @media (max-width: 60rem) {
-  :root {
-    --page-padding: 1.6rem;
-  }
-
   .runbook-console {
     padding: var(--runbook-space-3);
     font-size: 1.3rem;

@@ -3,9 +3,10 @@
 ## Purpose
 
 `mdbook-os-shells` is a Claude Code skill for cross-platform shell commands in
-mdBook. It adds three code block types, one each for Linux, macOS and Windows.
-Each renders with a coloured header holding a collapse chevron, the OS icon, a
-label and a copy button.
+mdBook. It adds four code block types: one each for Linux, macOS and Windows,
+and one for a command that is the same on all three. Each renders with a
+coloured header holding a collapse chevron, the OS icon, a label and a copy
+button.
 
 ## The Blocks
 
@@ -19,6 +20,12 @@ brew install ripgrep
 
 ```powershell shell-windows
 winget install -e --id BurntSushi.ripgrep.MSVC
+```
+
+A command that is the same on every OS:
+
+```bash shell-all
+rg --version
 ```
 
 ## Writing A Block
@@ -44,9 +51,15 @@ winget install -e --id BurntSushi.ripgrep.MSVC
 | `shell-linux` | Linux icon, "LINUX" | `bash` |
 | `shell-macos` | Apple icon, "MACOS" | `zsh` or `bash` |
 | `shell-windows` | Windows icon, "WINDOWS" | `powershell` |
+| `shell-all` | All three icons, "ALL PLATFORMS" | `bash` |
 
 When a command differs between operating systems, give one block per OS, in the
 order Linux, macOS, Windows. Leave out any OS the step does not apply to.
+
+When a command is exactly the same on all three, give one `shell-all` block
+instead. It must also behave the same, and print the same, in bash, zsh and
+PowerShell, which a glob, a quote or a `$variable` often does not. When a step
+applies to only two of the three, give their two blocks.
 
 A block with an unknown shell class, such as `shell-mac`, or with more than one
 renders with a red header naming the problem.
@@ -96,11 +109,11 @@ over again.
 
 ## Changing The Colours
 
-Each OS has six colours, set as CSS properties:
+Each block type has six colours, set as CSS properties:
 `--os-shell-<os>-header` and `-header-text` for the header,
 `-background` and `-text` for the code body, `-border` for the outline and
-`-hover` for the header buttons on hover, where `<os>` is `linux`, `macos` or
-`windows`. `--os-shell-radius` sets the corner radius of every block. To change
+`-hover` for the header buttons on hover, where `<os>` is `linux`, `macos`,
+`windows` or `all`. `--os-shell-radius` sets the corner radius of every block. To change
 them for one book, override
 those properties in the book's own stylesheet rather than editing
 `os-shells.css`.

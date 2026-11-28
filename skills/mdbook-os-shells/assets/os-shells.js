@@ -3,10 +3,11 @@
 /*
  * Cross-platform shell code blocks for mdBook.
  *
- * Gives every code block carrying `shell-linux`, `shell-macos` or
- * `shell-windows` a coloured header: collapse chevron, OS icon, label and
- * copy button. A block with an unknown `shell-*` class, or more than one,
- * gets a red header naming the problem instead.
+ * Gives every code block carrying `shell-linux`, `shell-macos`,
+ * `shell-windows` or `shell-all` a coloured header: collapse chevron, OS
+ * icon, label and copy button. `shell-all` is for a command that is the same
+ * on all three, and shows all three icons. A block with an unknown `shell-*`
+ * class, or more than one, gets a red header naming the problem instead.
  *
  * The icons are standalone SVG files in an `os-shells/` directory next to
  * this script in the built book, which is `src/assets/os-shells/` in the book
@@ -21,9 +22,10 @@
   const ICON_DIRECTORY = "os-shells/";
 
   const SHELLS = {
-    "shell-linux": { id: "linux", label: "Linux" },
-    "shell-macos": { id: "macos", label: "macOS" },
-    "shell-windows": { id: "windows", label: "Windows" },
+    "shell-linux": { id: "linux", label: "Linux", icons: ["linux"] },
+    "shell-macos": { id: "macos", label: "macOS", icons: ["macos"] },
+    "shell-windows": { id: "windows", label: "Windows", icons: ["windows"] },
+    "shell-all": { id: "all", label: "All platforms", icons: ["linux", "macos", "windows"] },
   };
 
   // Read now: document.currentScript is only set while the script first runs.
@@ -60,19 +62,26 @@
     return iconRequests.get(id);
   }
 
-  // Returns the icon slot at once and fills it when the SVG arrives.
+  // Returns the icon slots at once, one per icon in the shell's order, and
+  // fills each when its SVG arrives.
   function createIcon(shell) {
     const wrapper = document.createElement("span");
     wrapper.className = "os-shell-icon";
     wrapper.setAttribute("aria-hidden", "true");
 
-    loadIcon(shell.id).then((svg) => {
-      if (svg) {
-        const icon = document.importNode(svg, true);
-        icon.setAttribute("focusable", "false");
-        wrapper.append(icon);
-      }
-    });
+    for (const id of shell.icons) {
+      const slot = document.createElement("span");
+      slot.className = "os-shell-icon-slot";
+      wrapper.append(slot);
+
+      loadIcon(id).then((svg) => {
+        if (svg) {
+          const icon = document.importNode(svg, true);
+          icon.setAttribute("focusable", "false");
+          slot.append(icon);
+        }
+      });
+    }
 
     return wrapper;
   }

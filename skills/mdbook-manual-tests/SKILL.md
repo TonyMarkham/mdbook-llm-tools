@@ -1,6 +1,6 @@
 ---
 name: mdbook-manual-tests
-description: Set up, write and edit a Manual Testing section in an mdBook — src/manual-testing/ with a summary README.md, one directory per feature with its own summary README.md, and one page per test with Purpose, Platforms, Prerequisites, Setup, Procedure and Cleanup, each test written once with per-OS blocks only where commands differ. Use when writing manual test procedures for a project, adding or changing a feature's tests, or editing any page under a book's src/manual-testing/ directory.
+description: Set up, write and edit a Manual Testing section in an mdBook — src/manual-testing/ with a summary README.md, one directory per feature with its own summary README.md, and one page per test with Purpose, Platforms, Prerequisites, Setup, Procedure and Cleanup, each test written once, with every command in an OS shell block: shell-all when it is the same on Linux, macOS and Windows, one block per OS otherwise. Use when writing manual test procedures for a project, adding or changing a feature's tests, or editing any page under a book's src/manual-testing/ directory.
 hooks:
   Stop:
     - hooks:
@@ -30,13 +30,18 @@ pages in a book's `src/manual-testing/` directory changed since it last asked.
 
 ## What it builds on
 
+The book itself comes from the mdbook-base skill, which creates it or brings
+an existing one up to the base settings. They include keeping page headings,
+such as every test's Setup and numbered steps, out of the sidebar, and folding
+the nested feature sections.
+
 A test page uses blocks from four other skills. Set up each one in the book
 that does not have it yet, following its own `SKILL.md`:
 
 | Skill | Used for |
 | --- | --- |
 | mdbook-steps | The numbered steps of each test's Procedure. |
-| mdbook-os-shells | Commands that differ between Linux, macOS and Windows. |
+| mdbook-os-shells | Every command: one `shell-all` block when it is the same on Linux, macOS and Windows, one block per OS otherwise. |
 | mdbook-expected | The expected result of each step. |
 | mdbook-source | Files and configuration the tester writes by hand. |
 
@@ -55,19 +60,22 @@ code, and are marked as such, as `reference/conventions.md` describes.
 
 Confirm with the user which book to use before changing anything. If the
 repository has no mdBook, propose where to create one and create it only once
-the user agrees, with `mdbook init <dir> --title "<title>" --ignore none`.
+the user agrees.
 
-1. Set up mdbook-steps, mdbook-os-shells, mdbook-expected and mdbook-source in
+1. Create the book, or set up an existing one, with the mdbook-base skill,
+   following its `SKILL.md`. For an existing book, it shows the user which
+   base settings are missing before adding them; add none they decline.
+2. Set up mdbook-steps, mdbook-os-shells, mdbook-expected and mdbook-source in
    the book, skipping any it already has.
-2. Agree with the user on the platforms the project is tested on: Linux, macOS,
+3. Agree with the user on the platforms the project is tested on: Linux, macOS,
    Windows, or some of them.
-3. Read the project's code and documentation, and propose the features and the
+4. Read the project's code and documentation, and propose the features and the
    tests in each, in test order: one behaviour per test. Write nothing until the
    user agrees to the list.
-4. Create `src/manual-testing/README.md`, each feature's directory and
+5. Create `src/manual-testing/README.md`, each feature's directory and
    `README.md`, and each test page, following `reference/conventions.md`.
-5. Add the section to `src/SUMMARY.md`.
-6. Run `mdbook build <book>`. It must exit 0. In a runbook book, also run
+6. Add the section to `src/SUMMARY.md`.
+7. Run `mdbook build <book>`. It must exit 0. In a runbook book, also run
    `runbook check`, following the mdbook-runbooks `SKILL.md`.
 
 ## Add or change tests

@@ -6,15 +6,18 @@ Claude Code tooling for bringing good mdBook practices to other repositories.
 
 | Skill | What it gives a book |
 | --- | --- |
+| `mdbook-base` | A new book, or an existing one brought up to the base settings: a missing page fails the build, page headings stay out of the sidebar, sidebar sections fold, and a wide layout. |
 | `mdbook-runbooks` | A runbook theme: command blocks with a coloured header naming where each command runs, authoring conventions for operational pages, and `runbook check`, which enforces them. |
-| `mdbook-os-shells` | Linux, macOS and Windows shell blocks, each with its OS icon, colours and a copy button. |
+| `mdbook-os-shells` | Linux, macOS and Windows shell blocks, and an all-platforms block for a command that is the same on all three, each with its OS icons, colours and a copy button. |
 | `mdbook-steps` | Each numbered step under a `## Procedure` heading drawn as its own card. |
 | `mdbook-expected` | Expected output, and `[!EXPECTED]` callouts, drawn as yellow boxes with no copy button. |
 | `mdbook-source` | Files, lines to append to a file, and snippets, each with its path in the header and a copy button. |
-| `mdbook-manual-tests` | A Manual Testing section: a directory per feature, a page per test, written once for every OS, and reviewed by the `mdbook-manual-tests-checker` agent through a Stop hook. |
+| `mdbook-manual-tests` | A Manual Testing section: a directory per feature, a page per test, each written once with every command in an OS shell block, and reviewed by the `mdbook-manual-tests-checker` agent through a Stop hook. |
 
-Each skill works on its own, in any mdBook. A runbook book uses
-`mdbook-runbooks` together with `mdbook-steps`, `mdbook-expected` and
+The block skills (`mdbook-os-shells`, `mdbook-steps`, `mdbook-expected` and
+`mdbook-source`) each work on their own, in any mdBook. `mdbook-runbooks` and
+`mdbook-manual-tests` set their book up with `mdbook-base` first. A runbook book
+uses `mdbook-runbooks` together with `mdbook-steps`, `mdbook-expected` and
 `mdbook-source`, which draw its steps, results and files. `mdbook-manual-tests`
 uses `mdbook-steps`, `mdbook-os-shells`, `mdbook-expected` and `mdbook-source`
 in the same way.
@@ -128,9 +131,10 @@ On Windows, in PowerShell:
 irm https://raw.githubusercontent.com/TonyMarkham/mdbook-llm-tools/main/install.ps1 | iex
 ```
 
-This installs all six skills, and one agent, into your repository:
+This installs all seven skills, and one agent, into your repository:
 
 ```text
+.claude/skills/mdbook-base/            the skill
 .claude/skills/mdbook-runbooks/        the skill, plus bin/runbook (bin/runbook.exe on Windows)
 .claude/skills/mdbook-os-shells/       the skill
 .claude/skills/mdbook-steps/           the skill
