@@ -38,7 +38,7 @@ A result that is a description rather than literal output:
 For literal output, put the fence language first, then the `expected-result`
 class:
 
-````markdown
+````markdown source
 ```text expected-result
 mdbook v0.5.4
 ```
@@ -47,7 +47,7 @@ mdbook v0.5.4
 For a result described in prose, use the `[!EXPECTED]` callout, keeping the `>`
 marker on every line, including blank ones:
 
-```markdown
+```markdown source
 > [!EXPECTED]
 >
 > The built book opens in your browser.
@@ -73,7 +73,7 @@ Ask Claude Code in plain words, for example "add the expected-result blocks to
 To set up a book, Claude Code copies `expected.css` and `expected.js` into the
 book's `assets/` directory and adds them to `book.toml`:
 
-```toml
+```toml source
 [output.html]
 additional-css = ["assets/expected.css"]
 additional-js = ["assets/expected.js"]

@@ -65,7 +65,7 @@ from disk shows the blocks without icons.
   apply to.
 - Only commands go in a shell block. Expected output goes in an
   `expected-result` block from the mdbook-expected skill, and file contents in
-  ordinary code blocks.
+  a `source` block from the mdbook-source skill.
 
 A block with an unknown shell class, such as `shell-mac`, or with more than one,
 renders with a red header naming the problem. Check every page you change in the

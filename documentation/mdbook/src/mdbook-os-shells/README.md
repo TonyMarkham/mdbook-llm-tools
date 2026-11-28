@@ -25,7 +25,7 @@ winget install -e --id BurntSushi.ripgrep.MSVC
 
 Put the fence language first, then exactly one shell class:
 
-````markdown
+````markdown source
 ```bash shell-linux
 sudo apt install ripgrep
 ```
@@ -60,7 +60,7 @@ To set up a book, Claude Code copies `os-shells.css` and `os-shells.js` into the
 book's `assets/` directory, copies the three icon files into
 `src/assets/os-shells/`, and adds the CSS and JavaScript to `book.toml`:
 
-```toml
+```toml source
 [output.html]
 additional-css = ["assets/os-shells.css"]
 additional-js = ["assets/os-shells.js"]

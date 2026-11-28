@@ -5,7 +5,6 @@
  *
  * - Gives every `runbook-command` block a header naming its execution context,
  *   coloured from that context's definition, plus copy and collapse buttons.
- * - Gives `runbook-code` blocks a "Code block" header with copy and collapse.
  *
  * Execution contexts come from window.RUNBOOK_CONTEXTS, which runbook-contexts.js
  * defines. That file is generated from runbook-contexts.json by
@@ -204,23 +203,7 @@ function initializeCommands(contexts) {
   }
 }
 
-function initializeCodeSamples() {
-  for (const code of document.querySelectorAll("pre > code.runbook-code")) {
-    const pre = code.parentElement;
-
-    if (!pre || pre.closest(".runbook-code-container")) {
-      continue;
-    }
-
-    const container = document.createElement("div");
-    container.className = "runbook-code-container";
-    pre.before(container);
-    container.append(createHeader("Code block", pre, container, createCopyButton(code)), pre);
-  }
-}
-
 try {
-  initializeCodeSamples();
   initializeCommands(loadContexts());
 } catch (error) {
   console.error("Runbook enhancements could not be initialized.", error);

@@ -10,13 +10,14 @@ From the root of the repository you want to install into:
 curl -fsSL https://raw.githubusercontent.com/TonyMarkham/mdbook-llm-tools/main/install.sh | sh
 ```
 
-This installs all four skills into your repository:
+This installs all five skills into your repository:
 
 ```text
 .claude/skills/mdbook-runbooks/     the skill, plus bin/runbook for your platform
 .claude/skills/mdbook-os-shells/    the skill
 .claude/skills/mdbook-steps/        the skill
 .claude/skills/mdbook-expected/     the skill
+.claude/skills/mdbook-source/       the skill
 ```
 
 The skill files come from this repository's `skills/` directory, and the

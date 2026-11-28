@@ -8,7 +8,7 @@ How a book defines where its commands run.
 
 Every command block carries exactly one execution-context class:
 
-````markdown
+````markdown source
 ```bash runbook-command command-local
 printf 'Runs on the local workstation\n'
 ```
@@ -22,7 +22,7 @@ label and colours.
 
 A book's contexts live in `runbook/runbook-contexts.json`. Each one is:
 
-```json runbook-code
+```json source
 {
   "id": "web-deploy",
   "label": "deploy@WEB-01",

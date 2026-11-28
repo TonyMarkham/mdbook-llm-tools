@@ -11,3 +11,4 @@
 - [The mdbook-os-shells Skill](mdbook-os-shells/README.md)
 - [The mdbook-steps Skill](mdbook-steps/README.md)
 - [The mdbook-expected Skill](mdbook-expected/README.md)
+- [The mdbook-source Skill](mdbook-source/README.md)

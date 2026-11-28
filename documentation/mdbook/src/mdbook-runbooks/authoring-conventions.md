@@ -17,12 +17,16 @@ skill.
 
 ## Code Blocks
 
-| Role | Use | Copy button |
-| --- | --- | --- |
-| `runbook-command` | A command the reader runs, plus one `command-<id>` context. | Yes |
-| `runbook-code` | Configuration the reader reproduces by hand. | Yes |
+| Class | Use | Copy button | Drawn by |
+| --- | --- | --- | --- |
+| `runbook-command` | A command the reader runs, plus one `command-<id>` context. | Yes | This theme |
+| `source` | A file, lines to append to one, or a snippet the reader reproduces by hand. | Yes | [mdbook-source](../mdbook-source/README.md) |
+| `expected-result` | Literal output to compare against. | No | [mdbook-expected](../mdbook-expected/README.md) |
 
 - The language always comes first, for example `bash runbook-command command-local`.
+- Name a file with `path=` on its `source` block, for example
+  `ini source path=/etc/example.conf`, and add `mode=append` when the lines go
+  at the end of an existing file. Do not name the file in a heading above it.
 - Choose a real language for highlighting (`ini`, `dotenv`, `yaml`, `json`),
   not `text` by default.
 - Never name the execution context in prose. The header shows it.

@@ -13,10 +13,23 @@ const CONTEXT_PREFIX: &str = "command-";
 const ROLE_PREFIX: &str = "runbook-";
 const ROLE_COMMAND: &str = "runbook-command";
 /// Sorted, because messages list them in this order.
-const ROLES: [&str; 2] = ["runbook-code", "runbook-command"];
-/// The expected-output role the theme used to draw. It is now the
-/// mdbook-expected skill's `expected-result` class.
-const RETIRED_EXPECTED_ROLE: &str = "runbook-expected";
+const ROLES: [&str; 1] = ["runbook-command"];
+/// Roles the theme used to draw, each with the skill and class that replaced
+/// it and an example fence.
+const RETIRED_ROLES: [(&str, &str, &str, &str); 2] = [
+    (
+        "runbook-code",
+        "mdbook-source",
+        "source",
+        "```ini source path=/etc/example.conf",
+    ),
+    (
+        "runbook-expected",
+        "mdbook-expected",
+        "expected-result",
+        "```text expected-result",
+    ),
+];
 /// Sorted, because messages list them in this order.
 const ADMONITIONS: [&str; 6] = ["CAUTION", "EXPECTED", "IMPORTANT", "NOTE", "TIP", "WARNING"];
 const SUMMARY: &str = "SUMMARY.md";
@@ -157,12 +170,14 @@ fn check_fence(
         .collect();
 
     for role in &roles {
-        if *role == RETIRED_EXPECTED_ROLE {
+        if let Some((_, skill, class, example)) =
+            RETIRED_ROLES.iter().find(|(retired, ..)| retired == role)
+        {
             report.add(
                 page,
                 Some(fence.line),
                 format!(
-                    "'{role}' is no longer a runbook role; expected output uses the mdbook-expected skill's 'expected-result' class (for example ```text expected-result)."
+                    "'{role}' is no longer a runbook role; use the {skill} skill's '{class}' class instead (for example {example})."
                 ),
             );
         } else if !ROLES.contains(role) {

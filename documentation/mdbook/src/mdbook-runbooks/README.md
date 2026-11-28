@@ -11,16 +11,16 @@ conventions for writing pages in it.
 - **Coloured execution-context headers.** Every command block names where it
   runs (a machine and account, the local workstation, or an LLM agent) in a
   coloured header, so the reader never has to guess.
-- **Copy and collapse buttons.** Commands and configuration get a copy button.
-  Expected output does not, because it is read rather than reused.
+- **Copy and collapse buttons** on every command block.
 - **A checker.** `runbook check` enforces the mechanical conventions at
   build time, including links inside pages, which mdBook itself never checks.
 
-Numbered steps are drawn as cards by a separate skill,
-[mdbook-steps](../mdbook-steps/README.md), and expected output and
-`[!EXPECTED]` callouts by another,
-[mdbook-expected](../mdbook-expected/README.md). Claude Code sets both up
-alongside the theme.
+The theme draws only command blocks. Three separate skills draw the rest:
+[mdbook-steps](../mdbook-steps/README.md) draws numbered steps as cards,
+[mdbook-expected](../mdbook-expected/README.md) draws expected output and
+`[!EXPECTED]` callouts, and [mdbook-source](../mdbook-source/README.md) draws
+files, lines to append and snippets. Claude Code sets all three up alongside
+the theme.
 
 ## Files In The Skill
 

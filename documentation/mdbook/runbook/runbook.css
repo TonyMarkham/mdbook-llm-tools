@@ -19,8 +19,6 @@
   --runbook-link: #0066cc;
   --runbook-link-hover: #004080;
   --runbook-focus: #0066cc;
-  --runbook-code-background: #151515;
-  --runbook-code-text: #f5f5f5;
   --runbook-console-default-background: #000000;
   --runbook-console-default-header: #000000;
   --runbook-console-default-border: #4d4d4d;
@@ -223,8 +221,7 @@ body {
 
 /* Shared block chrome: header bar, collapse toggle, copy button. */
 
-.runbook-command-container,
-.runbook-code-container {
+.runbook-command-container {
   max-width: 100%;
   margin-block: var(--runbook-space-4);
 }
@@ -281,13 +278,11 @@ body {
   border-left: 1px solid currentColor;
 }
 
-.runbook-command-container.is-collapsed .runbook-block-header,
-.runbook-code-container.is-collapsed .runbook-block-header {
+.runbook-command-container.is-collapsed .runbook-block-header {
   border-bottom-width: 1px;
 }
 
-.runbook-console,
-.runbook-code-container pre {
+.runbook-console {
   max-width: 100%;
   margin: 0;
   padding: var(--runbook-space-4) var(--runbook-space-5);
@@ -303,9 +298,7 @@ body {
 }
 
 .runbook-console code,
-.runbook-console code *,
-.runbook-code-container code,
-.runbook-code-container code * {
+.runbook-console code * {
   background: transparent !important;
   color: inherit !important;
 }
@@ -350,34 +343,12 @@ body {
   color: var(--runbook-red);
 }
 
-/* Non-executable code: configuration the operator reproduces by hand. */
-
-.runbook-code-container .runbook-block-header {
-  border-color: var(--runbook-border-strong);
-  background: var(--runbook-background-subtle);
-  color: var(--runbook-text);
-}
-
-.runbook-code-container pre {
-  border-color: var(--runbook-border);
-  background: var(--runbook-background-subtle);
-  color: var(--runbook-text);
-}
-
-.runbook-code-container .runbook-block-toggle:hover,
-.runbook-code-container .runbook-block-toggle:focus-visible,
-.runbook-code-container .runbook-copy:hover,
-.runbook-code-container .runbook-copy:focus-visible {
-  background: #e7f1fa;
-}
-
 @media (max-width: 60rem) {
   :root {
     --page-padding: 1.6rem;
   }
 
-  .runbook-console,
-  .runbook-code-container pre {
+  .runbook-console {
     padding: var(--runbook-space-3);
     font-size: 1.3rem;
   }

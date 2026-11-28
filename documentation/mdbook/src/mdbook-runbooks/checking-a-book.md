@@ -22,9 +22,9 @@ the book when it runs every time.
   - Every `runbook-command` block has exactly one execution context, and that
     context is defined.
   - No execution context appears without `runbook-command`.
-  - A fence has at most one role (`runbook-command` or `runbook-code`).
-  - No fence uses `runbook-expected`, which expected output no longer uses. The
-    message names its replacement, `expected-result`.
+  - No fence uses `runbook-code` or `runbook-expected`, which the theme no
+    longer draws. The message names each one's replacement: `source` from
+    mdbook-source, or `expected-result` from mdbook-expected.
   - There are no misspelt `runbook-*` classes.
   - The language comes first.
   - Every fence is closed.

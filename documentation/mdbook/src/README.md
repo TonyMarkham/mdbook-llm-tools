@@ -13,6 +13,7 @@ does that through tooling for Claude Code: MCP servers, skills and agents.
 | [mdbook-os-shells](mdbook-os-shells/README.md) | Skill | Adds Linux, macOS and Windows shell code blocks, each with its OS icon and colours. |
 | [mdbook-steps](mdbook-steps/README.md) | Skill | Draws each numbered step of a procedure as its own card. |
 | [mdbook-expected](mdbook-expected/README.md) | Skill | Draws expected output and expected results as yellow boxes. |
+| [mdbook-source](mdbook-source/README.md) | Skill | Draws files, lines to append and snippets with their path in a header. |
 
 There are no MCP servers or agents yet.
 
@@ -26,3 +27,5 @@ There are no MCP servers or agents yet.
 - [The mdbook-steps Skill](mdbook-steps/README.md) explains the step cards.
 - [The mdbook-expected Skill](mdbook-expected/README.md) explains the
   expected-result boxes.
+- [The mdbook-source Skill](mdbook-source/README.md) explains the source
+  blocks.

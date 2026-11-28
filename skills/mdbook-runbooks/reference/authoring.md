@@ -47,12 +47,14 @@ Action
 The words after the fence language become HTML classes. The theme reads them.
 The language always comes first.
 
-| Role class | Meaning | Copy button |
-| --- | --- | --- |
-| `runbook-command` | A command the reader runs. Needs exactly one execution context class. | Yes |
-| `runbook-code` | Configuration or sample data the reader reproduces by hand. | Yes |
+| Class | Meaning | Copy button | Drawn by |
+| --- | --- | --- | --- |
+| `runbook-command` | A command the reader runs. Needs exactly one execution context class. | Yes | This theme |
+| `source` | A file, lines to append to one, or a snippet the reader reproduces by hand. | Yes | mdbook-source |
+| `expected-result` | Literal output the reader compares against. | No | mdbook-expected |
 
-A fence has at most one role class. Expected output is not a runbook role; see
+A fence has at most one of these classes. See
+[Non-executable blocks](#non-executable-blocks) and
 [Expected output](#expected-output).
 
 ### Execution contexts
@@ -77,6 +79,17 @@ The fence class carries it and the header displays it; a prose label duplicates
 the header and drifts out of sync with it.
 
 ### Non-executable blocks
+
+Configuration, file contents and code the reader reproduces by hand go in a
+fence with the `source` class. Name the file with `path=` rather than in a
+heading above the block, and add `mode=append` when the lines go at the end of
+an existing file. The mdbook-source skill draws these blocks; its `SKILL.md`
+has the full rules.
+
+```ini source path=/etc/systemd/system/example.service
+[Service]
+ExecStart=/usr/local/libexec/example
+```
 
 Pick the fence language for syntax highlighting rather than defaulting to
 `text`: `ini` for systemd units, `dotenv` for environment files, `yaml`,
@@ -165,7 +178,7 @@ Result lines use `C_RED`, `C_GREEN`, `C_YELLOW` and `C_RESET`, always with a
 `:-` fallback so a block works in a shell that does not define them. A reader
 who wants colour adds this to their shell profile:
 
-```bash runbook-code
+```bash source
 export C_RED=$'\033[1;31m'
 export C_YELLOW=$'\033[1;33m'
 export C_GREEN=$'\033[1;32m'

@@ -1,6 +1,6 @@
 ---
 name: mdbook-runbooks
-description: Set up, write, edit and check mdBook runbooks that use the runbook theme — semantic code fences (runbook-command with a command-<context> class, runbook-code), coloured execution-context headers, copy and collapse buttons, failure-message discipline and admonition placement. Use when creating an mdBook for operational docs, adding the runbook theme to an existing book, adding or changing execution contexts, writing or editing any page in a book that has a runbook/ directory beside book.toml, or checking such a book.
+description: Set up, write, edit and check mdBook runbooks that use the runbook theme — semantic command fences (runbook-command with a command-<context> class), coloured execution-context headers, copy and collapse buttons, failure-message discipline and admonition placement. Use when creating an mdBook for operational docs, adding the runbook theme to an existing book, adding or changing execution contexts, writing or editing any page in a book that has a runbook/ directory beside book.toml, or checking such a book.
 ---
 
 # mdBook runbooks
@@ -44,11 +44,13 @@ book or convert an existing one, before changing anything.
    `.claude/skills/mdbook-runbooks/bin/runbook generate --book <book>`. Commit the
    generated `runbook-contexts.js`: `mdbook build` does not run `generate`, and
    `check` fails when the file is stale.
-5. **Step cards and expected results.** The theme draws neither numbered steps
-   as cards nor expected-result boxes; the mdbook-steps and mdbook-expected
-   skills do. Set both up in the same book, following each one's `SKILL.md`,
-   unless the user does not want them. Pages that show expected output need
-   mdbook-expected.
+5. **Step cards, expected results and source blocks.** The theme draws only
+   command blocks. Numbered steps as cards, expected-result boxes and source
+   blocks come from the mdbook-steps, mdbook-expected and mdbook-source skills.
+   Set all three up in the same book, following each one's `SKILL.md`, unless
+   the user does not want them. Pages that show expected output need
+   mdbook-expected, and pages that show files or configuration need
+   mdbook-source.
 6. **Mermaid (optional).** If the user wants diagrams, run
    `mdbook-mermaid install <book>`. It writes its own JavaScript files and
    `book.toml` entries; do not copy Mermaid files by hand.
@@ -114,11 +116,18 @@ skill's versions change, copy them over again, then run `generate` and `check`.
 Never edit the copies in a book. A change belongs in this skill, or it is lost
 on the next update.
 
-Step cards and expected results used to be part of `runbook.js` and
-`runbook.css`, and are now the mdbook-steps and mdbook-expected skills. A book
-updated from those older copies loses both until those skills are set up in it,
-so set them up in the same change, unless the user does not want them.
+Step cards, expected results and code blocks used to be part of `runbook.js`
+and `runbook.css`, and are now the mdbook-steps, mdbook-expected and
+mdbook-source skills. A book updated from those older copies loses all three
+until those skills are set up in it, so set them up in the same change, unless
+the user does not want them.
 
-Expected-output fences also change class: every `runbook-expected` becomes
-`expected-result`, as in ```` ```text expected-result ````. `check` reports each
-`runbook-expected` fence left in the book. `[!EXPECTED]` callouts are unchanged.
+Two fence classes also change, and `check` reports each old one left in the
+book:
+
+- Every `runbook-expected` becomes `expected-result`, as in
+  ```` ```text expected-result ````. `[!EXPECTED]` callouts are unchanged.
+- Every `runbook-code` becomes `source`. When the block is a file, or lines to
+  append to one, add `path=` and, for appending, `mode=append`, and remove the
+  heading or sentence above it that named the file, as in
+  ```` ```ini source path=/etc/example.conf ````.

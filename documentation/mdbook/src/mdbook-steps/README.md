@@ -88,7 +88,7 @@ PASS: copied steps.css and steps.js to docs/mdbook/assets/.
 Add the two files to `[output.html]` in the book's `book.toml`. Keep every
 entry already in those lists; the order among them does not matter.
 
-```toml
+```toml source
 [output.html]
 additional-css = ["assets/steps.css"]
 additional-js = ["assets/steps.js"]
@@ -185,7 +185,7 @@ sits inside the last card. Stop the server with Ctrl+C when you are done.
 
 ## Writing Steps
 
-````markdown
+````markdown source
 ## Procedure
 
 ### 1. Create the bucket
