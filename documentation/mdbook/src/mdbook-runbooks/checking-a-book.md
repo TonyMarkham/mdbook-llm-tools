@@ -2,12 +2,12 @@
 
 ## Purpose
 
-What `runbook.py check` enforces, and how to run it.
+What `runbook check` enforces, and how to run it.
 
 ## Running It
 
 ```bash runbook-command command-local
-python3 <book>/runbook/runbook.py check
+.claude/skills/mdbook-runbooks/bin/runbook check --book <book>
 ```
 
 It exits `0` when the book passes. Otherwise it prints one

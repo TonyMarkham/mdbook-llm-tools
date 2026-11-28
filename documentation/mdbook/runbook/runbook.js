@@ -12,7 +12,7 @@
  *
  * Execution contexts come from window.RUNBOOK_CONTEXTS, which runbook-contexts.js
  * defines. That file is generated from runbook-contexts.json by
- * `runbook.py generate`, and must be listed before this file in `additional-js`.
+ * `runbook generate`, and must be listed before this file in `additional-js`.
  */
 
 const CONTEXT_CLASS_PREFIX = "command-";

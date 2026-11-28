@@ -14,17 +14,15 @@ it. A book that uses it has a `runbook/` directory next to its `book.toml`:
 | `runbook/runbook.js` | Page enhancements. Copied from this skill; not edited per book. |
 | `runbook/runbook-contexts.json` | The book's execution contexts. Edited per book. |
 | `runbook/runbook-contexts.js` | Generated from the JSON. Never edited by hand. |
-| `runbook/runbook.py` | `generate` and `check`. Copied from this skill. |
 
 Files in this skill, relative to this `SKILL.md`:
 
-- `assets/` holds the files above, plus `book.toml` (settings for a new book)
-  and a starter `runbook-contexts.json`.
+- `assets/` holds the theme files above, plus `book.toml` (settings for a new
+  book) and a starter `runbook-contexts.json`.
 - `reference/authoring.md` holds the authoring conventions. **Read it before
   writing or editing any runbook page.**
-
-`runbook.py` needs Python 3.11 or later. On Windows the interpreter is usually
-`python` or `py` rather than `python3`.
+- `bin/runbook` is the `generate` and `check` tool. `install.sh` puts it there;
+  from the repository root it is `.claude/skills/mdbook-runbooks/bin/runbook`.
 
 ## Set up the theme in a book
 
@@ -38,19 +36,20 @@ book or convert an existing one, before changing anything.
    `additional-js` entries it already has. `runbook/runbook-contexts.js` must
    come before `runbook/runbook.js`.
 2. **Theme files.** Create `<book>/runbook/` and copy `runbook.css`,
-   `runbook.js`, `runbook.py` and `runbook-contexts.json` into it from
-   `assets/`.
+   `runbook.js` and `runbook-contexts.json` into it from `assets/`.
 3. **Contexts.** Agree with the user on the machines and accounts their
    commands run on, then edit `runbook/runbook-contexts.json` (see below). The
    starter file defines `local` and `agent`.
-4. **Generate.** Run `python3 <book>/runbook/runbook.py generate`. Commit the
+4. **Generate.** Run
+   `.claude/skills/mdbook-runbooks/bin/runbook generate --book <book>`. Commit the
    generated `runbook-contexts.js`: `mdbook build` does not run `generate`, and
    `check` fails when the file is stale.
 5. **Mermaid (optional).** If the user wants diagrams, run
    `mdbook-mermaid install <book>`. It writes its own JavaScript files and
    `book.toml` entries; do not copy Mermaid files by hand.
 6. **Verify.** Run `mdbook build <book>`, then
-   `python3 <book>/runbook/runbook.py check`. Both must exit 0.
+   `.claude/skills/mdbook-runbooks/bin/runbook check --book <book>`. Both must
+   exit 0.
 7. **Build integration.** `check` only protects the book if it runs on every
    build. Propose adding it to the repository's build or CI next to
    `mdbook build`, and propose ignoring the build output (`<book>/book/`) in
@@ -92,7 +91,8 @@ breaks every fence that uses it, and `check` lists each one.
 2. Follow the existing structure of the book: where the page goes, how
    `SUMMARY.md` is organised, and how chapters chain with `Continue` steps.
 3. Add the page to `src/SUMMARY.md`.
-4. Run `mdbook build <book>` and `python3 <book>/runbook/runbook.py check`.
+4. Run `mdbook build <book>` and
+   `.claude/skills/mdbook-runbooks/bin/runbook check --book <book>`.
    Report both exit statuses. Do not report a page as done while either fails.
 
 `check` covers the mechanical rules: fence roles and contexts, links, unlisted
@@ -104,7 +104,7 @@ before reporting the page complete.
 
 ## Updating the theme in a book
 
-`runbook.css`, `runbook.js` and `runbook.py` in a book are copies. When this
+`runbook.css` and `runbook.js` in a book are copies. When this
 skill's versions change, copy them over again, then run `generate` and `check`.
 Never edit the copies in a book. A change belongs in this skill, or it is lost
 on the next update.

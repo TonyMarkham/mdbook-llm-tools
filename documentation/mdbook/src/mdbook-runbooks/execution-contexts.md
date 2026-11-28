@@ -57,11 +57,11 @@ commands the reader types.
 Regenerate the file the page script loads, then check the book:
 
 ```bash runbook-command command-local
-python3 <book>/runbook/runbook.py generate
+.claude/skills/mdbook-runbooks/bin/runbook generate --book <book>
 ```
 
 ```bash runbook-command command-local
-python3 <book>/runbook/runbook.py check
+.claude/skills/mdbook-runbooks/bin/runbook check --book <book>
 ```
 
 Renaming or removing a context breaks every block that uses it. The check lists

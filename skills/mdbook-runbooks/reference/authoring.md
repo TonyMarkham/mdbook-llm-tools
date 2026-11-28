@@ -1,7 +1,7 @@
 # Runbook authoring conventions
 
 These conventions apply to every page in a book that uses the runbook theme.
-`runbook/runbook.py check` enforces the mechanical ones. The rest need judgment
+`runbook check` enforces the mechanical ones. The rest need judgment
 and are your responsibility.
 
 ## Page structure
@@ -69,7 +69,7 @@ The contexts are defined per book in `runbook/runbook-contexts.json`. Each has
 an `id` (the class is `command-<id>`), a `label` for the header, and five
 colours: `background`, `header`, `border`, `text` and `hover`. Give each
 machine-and-account pair its own context and a colour distinct enough to tell
-apart. After editing the file, run `python3 runbook/runbook.py generate`.
+apart. After editing the file, run `runbook generate`.
 
 Do not name the execution context in prose. There is no `**Run from:**` line.
 The fence class carries it and the header displays it; a prose label duplicates

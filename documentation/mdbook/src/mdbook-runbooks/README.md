@@ -17,7 +17,7 @@ conventions for writing pages in it.
   Expected output does not, because it is read rather than reused.
 - **Expected-result boxes.** Literal output and `[!EXPECTED]` callouts render
   in a distinct style.
-- **A checker.** `runbook.py check` enforces the mechanical conventions at
+- **A checker.** `runbook check` enforces the mechanical conventions at
   build time, including links inside pages, which mdBook itself never checks.
 
 ## Files In The Skill
@@ -28,7 +28,7 @@ conventions for writing pages in it.
 | `reference/authoring.md` | The authoring conventions. |
 | `assets/runbook.css` | The theme. |
 | `assets/runbook.js` | The page enhancements. |
-| `assets/runbook.py` | The context generator and the checker. |
+| `bin/runbook` | The context generator and the checker, put there by `install.sh`. |
 | `assets/runbook-contexts.json` | Starter execution contexts. |
 | `assets/book.toml` | Settings for a new book. |
 
@@ -38,12 +38,11 @@ conventions for writing pages in it.
 | --- | --- |
 | `runbook/runbook.css` | No. A copy from the skill. |
 | `runbook/runbook.js` | No. A copy from the skill. |
-| `runbook/runbook.py` | No. A copy from the skill. |
 | `runbook/runbook-contexts.json` | Yes. The book's execution contexts. |
 | `runbook/runbook-contexts.js` | No. Generated from the JSON. |
 
 ## Requirements
 
 - mdBook 0.5.
-- Python 3.11 or later, for `runbook.py`.
+- The `runbook` binary, installed by `install.sh`.
 - `mdbook-mermaid`, only if the book uses Mermaid diagrams.

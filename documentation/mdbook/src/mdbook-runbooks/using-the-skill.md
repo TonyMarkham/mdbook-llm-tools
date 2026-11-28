@@ -27,7 +27,7 @@ When asked to set up a book, Claude Code:
 3. Copies the theme files into `<book>/runbook/`.
 4. Agrees the [execution contexts](execution-contexts.md) with you and writes
    them to `runbook-contexts.json`.
-5. Runs `runbook.py generate`, `mdbook build` and `runbook.py check`.
+5. Runs `runbook generate`, `mdbook build` and `runbook check`.
 6. Proposes running the check in your build or CI, and ignoring the build
    output in `.gitignore`. It changes neither without your agreement.
 
@@ -35,7 +35,7 @@ When asked to set up a book, Claude Code:
 
 When asked to write or edit a page, Claude Code reads the
 [authoring conventions](authoring-conventions.md) first, adds the page to
-`SUMMARY.md`, then runs `mdbook build` and `runbook.py check`. It does not
+`SUMMARY.md`, then runs `mdbook build` and `runbook check`. It does not
 report a page as done while either fails.
 
 ## Updating The Theme In A Book

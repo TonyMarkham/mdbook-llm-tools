@@ -25,7 +25,7 @@ mdbook build documentation/mdbook
 Then check it:
 
 ```bash runbook-command command-local
-python3 documentation/mdbook/runbook/runbook.py check
+.claude/skills/mdbook-runbooks/bin/runbook check --book documentation/mdbook
 ```
 
 The built site is written to `documentation/mdbook/book/`.
