@@ -2,9 +2,112 @@
 
 Claude Code tooling for bringing good mdBook practices to other repositories.
 
+## Skills
+
+| Skill | What it gives a book |
+| --- | --- |
+| `mdbook-runbooks` | A runbook theme: command blocks with a coloured header naming where each command runs, authoring conventions for operational pages, and `runbook check`, which enforces them. |
+| `mdbook-os-shells` | Linux, macOS and Windows shell blocks, each with its OS icon, colours and a copy button. |
+| `mdbook-steps` | Each numbered step under a `## Procedure` heading drawn as its own card. |
+| `mdbook-expected` | Expected output, and `[!EXPECTED]` callouts, drawn as yellow boxes with no copy button. |
+| `mdbook-source` | Files, lines to append to a file, and snippets, each with its path in the header and a copy button. |
+
+Each skill works on its own, in any mdBook. A runbook book uses
+`mdbook-runbooks` together with `mdbook-steps`, `mdbook-expected` and
+`mdbook-source`, which draw its steps, results and files.
+
+Claude Code loads a skill when a request matches it, so ask in plain words, for
+example "add step cards to `docs/mdbook`" or "show this config file with its
+path". You can also invoke one directly, for example `/mdbook-source`.
+
+Each skill is described in more detail in this repository's own book, in
+[`documentation/mdbook`](documentation/mdbook/src/README.md).
+
+## Requirements
+
+### For the install scripts
+
+- `git`
+- On Linux or macOS: `curl` or `wget`, on x86_64 or arm64
+- On Windows: Windows PowerShell 5.1 or PowerShell 7, on x86_64
+
+The `runbook` binary is downloaded by the install scripts, so it needs no Rust
+toolchain.
+
+### For the skills
+
+The skills are loaded by Claude Code, and the books they build need:
+
+| Tool | Needed for | Version |
+| --- | --- | --- |
+| [mdBook](https://github.com/rust-lang/mdBook) | Every skill: building and serving the book | 0.5.x |
+| [mdbook-mermaid](https://github.com/badboy/mdbook-mermaid) | Only Mermaid diagrams in a runbook book | A release built for mdBook 0.5, such as 0.17.1 |
+
+The skills are written for and tested with mdBook 0.5; 0.4 is not supported.
+For example, the PowerShell highlighting in mdbook-os-shells replaces mdBook
+0.5's own highlighter, and the runbook theme styles mdBook 0.5's page layout.
+
+#### Installing mdBook
+
+On macOS, with [Homebrew](https://brew.sh):
+
+```bash
+brew install mdbook
+```
+
+On Windows, with winget:
+
+```powershell
+winget install -e --id Rustlang.mdBook
+```
+
+Or with [Scoop](https://scoop.sh):
+
+```powershell
+scoop install mdbook
+```
+
+On Linux, or anywhere with a [Rust toolchain](https://rustup.rs):
+
+```bash
+cargo install mdbook --locked
+```
+
+Prebuilt binaries for Linux, macOS and Windows are also on the
+[mdBook releases page](https://github.com/rust-lang/mdBook/releases).
+
+Check the version afterwards:
+
+```bash
+mdbook --version
+```
+
+It must print `mdbook v0.5.` followed by a patch number.
+
+#### Installing mdbook-mermaid
+
+Only needed for Mermaid diagrams. It is not in Homebrew, winget or Scoop, so
+install it with a [Rust toolchain](https://rustup.rs):
+
+```bash
+cargo install mdbook-mermaid --locked
+```
+
+Or download a prebuilt binary from the
+[mdbook-mermaid releases page](https://github.com/badboy/mdbook-mermaid/releases)
+and put it on your `PATH`.
+
+#### Viewing a book
+
+Build a book with `mdbook build <book>`, or serve it with
+`mdbook serve <book> --open`. Serve it, or host it on any web server, to see
+the OS icons in mdbook-os-shells blocks: the icons are fetched over HTTP, so a
+book opened straight from disk shows those blocks without them.
+
 ## Install
 
-From the root of the repository you want to install into.
+Run the install from the root of the repository you want to install into.
+Install the [requirements](#requirements) first.
 
 On Linux or macOS:
 
@@ -61,9 +164,3 @@ powershell -ExecutionPolicy Bypass -File install.ps1 -Ref <git ref>
 ```
 
 Both scripts also read `MDBOOK_LLM_TOOLS_REF` and `MDBOOK_LLM_TOOLS_REPO`.
-
-## Requirements
-
-- `git`
-- On Linux or macOS: `curl` or `wget`, on x86_64 or arm64
-- On Windows: Windows PowerShell 5.1 or PowerShell 7, on x86_64
