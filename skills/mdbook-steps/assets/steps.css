@@ -1,9 +1,10 @@
 /*
  * Step cards for mdBook.
  *
- * steps.js wraps each numbered "### N." step under "## Procedure" in a
- * <section class="step-card">. Override any --step-card-* property in a book's
- * own stylesheet to change the look.
+ * steps.js wraps each numbered step, such as "### 1." or "### S1.", in any
+ * section of a page, in a <section class="step-card">. Every step gets the
+ * same card. Override any --step-card-* property in a book's own
+ * stylesheet to change the look.
  *
  * The background, border and title bar follow mdBook's theme variables, so the
  * cards stay readable in every mdBook theme, light or dark. The accent is the

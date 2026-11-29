@@ -1,6 +1,6 @@
 ---
 name: mdbook-manual-tests
-description: Set up, write and edit a Manual Testing section in an mdBook — src/manual-testing/ with a summary README.md, one directory per feature with its own summary README.md, and one page per test with Purpose, Platforms, Prerequisites, Setup, Procedure and Cleanup, each test written once, with every command in an OS shell block: shell-all when it is the same on Linux, macOS and Windows, one block per OS otherwise. Use when writing manual test procedures for a project, adding or changing a feature's tests, or editing any page under a book's src/manual-testing/ directory.
+description: Set up, write and edit a Manual Testing section in an mdBook — src/manual-testing/ with a summary README.md, one directory per feature with its own summary README.md and any sub-directories grouping its tests, and one page per test with Purpose, Platforms, Prerequisites, Setup, Procedure and Cleanup, each test written once, with every command in an OS shell block: shell-all when it is the same on Linux, macOS and Windows, one block per OS otherwise. Use when writing manual test procedures for a project, adding or changing a feature's tests, or editing any page under a book's src/manual-testing/ directory.
 hooks:
   Stop:
     - hooks:
@@ -40,7 +40,7 @@ that does not have it yet, following its own `SKILL.md`:
 
 | Skill | Used for |
 | --- | --- |
-| mdbook-steps | The numbered steps of each test's Procedure. |
+| mdbook-steps | The numbered steps of each test's Setup, Procedure and Cleanup, drawn as the same cards. |
 | mdbook-os-shells | Every command: one `shell-all` block when it is the same on Linux, macOS and Windows, one block per OS otherwise. |
 | mdbook-expected | The expected result of each step. |
 | mdbook-source | Files and configuration the tester writes by hand. |
@@ -73,7 +73,7 @@ the user agrees.
    tests in each, in test order: one behaviour per test. Write nothing until the
    user agrees to the list.
 5. Create `src/manual-testing/README.md`, each feature's directory and
-   `README.md`, and each test page, following `reference/conventions.md`.
+   `README.md`, each group's directory and `README.md`, and each test page, following `reference/conventions.md`.
 6. Add the section to `src/SUMMARY.md`.
 7. Run `mdbook build <book>`. It must exit 0. In a runbook book, also run
    `runbook check`, following the mdbook-runbooks `SKILL.md`.
@@ -86,9 +86,9 @@ the user agrees.
    documentation or the user, never from a guess. When the code does not make
    a result clear, ask the user.
 3. Keep the summaries in step with the tests: a new, renamed, reordered or
-   removed test changes its feature's `README.md`, and a new, renamed,
-   reordered or removed feature changes the section `README.md`. Both change
-   `src/SUMMARY.md`.
+   removed test or group changes the `README.md` of its directory, and a new,
+   renamed, reordered or removed feature changes the section `README.md`. Both
+   change `src/SUMMARY.md`.
 4. Run `mdbook build <book>`. It must exit 0. In a runbook book, also run
    `.claude/skills/mdbook-runbooks/bin/runbook check --book <book>`, which must
    exit 0 too.
@@ -97,6 +97,11 @@ When the user reports what a step actually printed, replace the reconstructed
 expected result with it and remove the sentence marking it reconstructed.
 
 ## Review
+
+Every review is recorded in a review history, kept in the repository's git
+directory and never committed. The checker reads it first, so it does not
+raise a problem again once it was dismissed, or re-review text an earlier
+review passed. The mdbook-manual-tests-clear-history skill deletes it.
 
 When the turn ends, the Stop hook blocks it if pages under `src/manual-testing/`
 have changed since their last review, and names them. Then:
@@ -108,12 +113,30 @@ have changed since their last review, and names them. Then:
    list those facts as untraced.
 2. Weigh each problem it reports against `reference/conventions.md` and the
    code. A checker can be wrong: fix the real problems, and do not act on any
-   that are not. When a fix needs a decision only the user can make, such as a
-   behaviour the code does not settle, do not guess: tell the user what the
-   checker found and ask. Put its "Needs confirmation" items to
-   the user too; do not change a page over one unless the user says it is
-   wrong.
-3. Finish the turn. The hook asks for another review only if the pages changed
+   that are not. Minutiae are not real problems, even when the checker
+   reports one: wording, formatting or anything else that changes nothing the
+   tester does or sees. When a fix needs a decision only the user can make,
+   such as a behaviour the code does not settle, do not guess: tell the user
+   what the checker found and ask. Put its "Needs confirmation" items to the
+   user too; do not change a page over one unless the user says it is wrong.
+3. Record the review in the history, from the root of the repository, so later
+   reviews do not raise the same problems again:
+
+   ```bash
+   .claude/skills/mdbook-manual-tests/bin/manual-tests history add <<'EOF'
+   Files reviewed: <each file the checker reviewed>
+   Fixed:
+   - <path>:<line>: <problem>
+   Dismissed:
+   - <path>:<line>: <problem> — <why>
+   Waiting on the user:
+   - <path>:<line>: <problem or question>
+   EOF
+   ```
+
+   Leave out a list that is empty. When the checker found nothing, record the
+   files and `No problems.`
+4. Finish the turn. The hook asks for another review only if the pages changed
    again.
 
 Report the checker's findings to the user: what you fixed, and every problem

@@ -3,8 +3,10 @@
 ## Purpose
 
 `mdbook-steps` is a Claude Code skill for step-by-step procedures in mdBook.
-Each numbered `### N.` step under a `## Procedure` heading renders as its own
-card, with a coloured left edge and the step heading drawn as a title bar.
+Each numbered `### 1.` step, in any section of a page, renders as its own
+card, with a coloured left edge and the step heading drawn as a title bar. A
+step may have a letter before its number, such as `### S1.` or `### C1.`, to
+keep two numbered sequences on one page apart. Every step gets the same card.
 
 The procedure below sets the skill up in a book by hand, and is itself drawn
 with step cards. To have Claude Code do it instead, ask in plain words, for
@@ -197,15 +199,15 @@ What this step does, and why it happens here.
 [Next page](next-page.md)
 ````
 
-- The section heading is exactly `## Procedure`, in any letter case. Steps
-  under any other `##` heading are not carded.
-- Each step is a `###` heading whose text starts with a number and a full stop.
-  A `###` heading without one stays inside the card of the step before it.
-- Anything between `## Procedure` and its first numbered step, like the note at
-  the top of the procedure above, stays outside the cards.
+- Steps can sit in any section of a page.
+- Each step is a `###` heading whose text starts with a number and a full stop,
+  optionally after one capital letter, such as `### S1.` or `### C1.`. A `###`
+  heading without one stays inside the card of the step before it.
+- Anything between a section heading and its first step, like the note at the
+  top of the procedure above, stays outside the cards.
 - `####` and smaller headings stay inside the step's card.
-- The procedure ends at the next `#` or `##` heading, and at the page break
-  between chapters on the print page.
+- A step ends at the next step, at the next `#` or `##` heading, and at the
+  page break between chapters on the print page.
 
 ## Changing The Look
 

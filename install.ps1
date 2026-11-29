@@ -13,6 +13,7 @@
 #   mdbook-expected\        the skill
 #   mdbook-source\          the skill
 #   mdbook-manual-tests\    the skill, plus bin\manual-tests.exe
+#   mdbook-manual-tests-clear-history\   the skill
 #
 # and into <repo>\.claude\agents\:
 #   mdbook-manual-tests-checker.md
@@ -83,6 +84,7 @@ $SkillFiles = @(
     "mdbook-source/assets/source.js"
     "mdbook-manual-tests/SKILL.md"
     "mdbook-manual-tests/reference/conventions.md"
+    "mdbook-manual-tests-clear-history/SKILL.md"
 )
 
 # Every agent, relative to agents/ in this repository. Keep this list the same
@@ -143,7 +145,8 @@ usage: install.ps1 [-Ref <git ref>] [-Repo <path>]
   -Repo <path>     git repository to install into (default: the current one)
 
 Installs the mdbook-base, mdbook-runbooks, mdbook-os-shells, mdbook-steps,
-mdbook-expected, mdbook-source and mdbook-manual-tests skills into <repo>\.claude\skills\, and the
+mdbook-expected, mdbook-source, mdbook-manual-tests and
+mdbook-manual-tests-clear-history skills into <repo>\.claude\skills\, and the
 mdbook-manual-tests-checker agent into <repo>\.claude\agents\.
 "@
     return
@@ -289,7 +292,7 @@ try {
         }
     }
 
-    Write-Host "PASS: installed mdbook-base, mdbook-runbooks, mdbook-os-shells, mdbook-steps, mdbook-expected, mdbook-source and mdbook-manual-tests to $(Join-Path $RepoRoot (ConvertTo-LocalPath $SkillsDir)), and mdbook-manual-tests-checker to $(Join-Path $RepoRoot (ConvertTo-LocalPath $AgentsDir))" -ForegroundColor Green
+    Write-Host "PASS: installed mdbook-base, mdbook-runbooks, mdbook-os-shells, mdbook-steps, mdbook-expected, mdbook-source, mdbook-manual-tests and mdbook-manual-tests-clear-history to $(Join-Path $RepoRoot (ConvertTo-LocalPath $SkillsDir)), and mdbook-manual-tests-checker to $(Join-Path $RepoRoot (ConvertTo-LocalPath $AgentsDir))" -ForegroundColor Green
 } finally {
     Remove-Item -Recurse -Force -Path $TempDir -ErrorAction SilentlyContinue
 }

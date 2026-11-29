@@ -22,7 +22,8 @@ matches what the tester sees.
 ## Layout
 
 The manual testing section is one directory, `src/manual-testing/`, holding a
-directory per feature, and a page per test in each feature directory:
+directory per feature, and a page per test in each feature directory. A
+feature can group its tests in sub-directories:
 
 ```text
 src/
@@ -32,11 +33,16 @@ src/
     <feature>/
       README.md               the summary of this feature's tests
       <test>.md               one page per test
+      <group>/                a group of related tests
+        README.md             the summary of this group's tests
+        <test>.md
 ```
 
 - Every feature has its own directory, even if it has only one test.
-- There are no other levels: no directories inside a feature directory, and no
-  test pages directly in `manual-testing/`.
+- A feature can have as many sub-directories as make sense, at any depth, each
+  grouping related tests. A group directory follows the same rules as a
+  feature directory, and has its own `README.md`.
+- There are no test pages directly in `manual-testing/`.
 - Directory and file names are lowercase words joined by hyphens, such as
   `config-file/create-default-config.md`.
 - A feature is a unit of behaviour as the project's users see it, not a module
@@ -45,8 +51,8 @@ src/
 ## SUMMARY.md
 
 The section is listed in `src/SUMMARY.md` exactly as the directories are laid
-out, with each feature nested under the section and each test under its
-feature:
+out, with each feature nested under the section, and each group and test
+under the directory holding it:
 
 ```markdown
 - [Manual Testing](manual-testing/README.md)
@@ -60,11 +66,12 @@ feature:
 
 - Every page in `manual-testing/` is listed, and every listed page exists.
 - Features are listed in the order the section `README.md` says to test them,
-  and tests in the order their feature `README.md` says to run them.
+  and the tests and groups in a directory in the order its `README.md` says to
+  run them.
 - The link text of an entry is the page's `#` title.
 - The section may sit at the top level of `SUMMARY.md` or nested under another
-  entry, but its feature and test entries are always nested beneath it as
-  above.
+  entry, but its feature, group and test entries are always nested beneath it
+  as above.
 
 ## Platforms
 
@@ -105,7 +112,8 @@ Every command is an mdbook-os-shells block, following that skill's
   no such line.
 
 A test that applies to fewer than all of the section's platforms says which it
-applies to and why, both on its own page and in its feature's `README.md`.
+applies to and why, both on its own page and in the `README.md` of the
+directory holding it.
 
 ## The section README.md
 
@@ -133,8 +141,13 @@ Linux, macOS and Windows.
 
 ## Order
 
-The order to test the features in, and why: which features' tests depend on
-another feature working.
+### 1. Config File
+
+Why it comes first: the other features' tests need a config file to exist.
+
+### 2. Background Service
+
+Why it comes here.
 
 ## Before You Start
 
@@ -145,16 +158,21 @@ machine's state.
 
 - The Platforms section names the platforms, and nothing else.
 - The Features table lists every feature directory, in test order.
+- The Order section is numbered steps, `### 1.` and on, one per feature in
+  test order, following the mdbook-steps `SKILL.md`. Each step names the
+  feature, links to its `README.md`, and says why it comes there: which
+  features' tests depend on it.
 - Its Platforms column says `All` when every test in the feature applies to
   every platform. Otherwise it names the platforms the feature's tests cover
   between them, followed by each test that applies to fewer, as in the example:
   `All; <test> is <platforms> only`, or `Linux and macOS; <test> is Linux only`.
 - Leave out `## Before You Start` only when there truly is nothing shared.
 
-## A feature README.md
+## A feature or group README.md
 
 `<feature>/README.md` summarises the testing of one feature, not what the
-feature is or how it works. It has these sections, in this order:
+feature is or how it works. The `README.md` of a group summarises the testing
+of that group in the same way. Both have these sections, in this order:
 
 ````markdown
 # Background Service
@@ -172,14 +190,26 @@ What this feature's tests check, as behaviours a user would recognise.
 
 ## Order
 
-The order to run the tests in, and any test that depends on one before it.
+### 1. Set The Service Startup Type
+
+Why it comes first.
+
+### 2. Start At Login
+
+Why it comes here, and any test before it that it depends on.
 
 ## Shared Prerequisites
 
-What every test in this feature needs, beyond the section's Before You Start.
+What every test in this feature needs, beyond the section's Before You Start
+and the Shared Prerequisites of each directory above it.
 ````
 
-- The Tests table lists every test page in the directory, in run order.
+- The Tests table lists every test page and every group directly in the
+  directory, in run order. A group's row links to its `README.md`.
+- The Order section is numbered steps, `### 1.` and on, one per test or group
+  in run order, following the mdbook-steps `SKILL.md`. Each step names the
+  test or group, links to it, and says why it comes there and which test or
+  group before it it depends on.
 - Its Platforms column says `All`, or names the platforms the test applies to
   and, in a few words, why.
 - Leave out `## Shared Prerequisites` when there are none.
@@ -207,8 +237,13 @@ All.
 
 ## Setup
 
-Record the state this test changes, then put the machine in the state the test
-starts from.
+### S1. Record the current config file
+
+One line saying what this step records.
+
+(The command, and what its output should show.)
+
+### S2. ...
 
 ## Procedure
 
@@ -226,7 +261,11 @@ One line saying what this step does.
 
 ## Cleanup
 
-Put back everything Setup recorded.
+### C1. Put back the original config file
+
+One line saying what this step restores.
+
+### C2. ...
 ````
 
 ### Purpose
@@ -259,8 +298,8 @@ tests that must have passed first (as links), accounts, network access, and the
 privileges the test needs. Always say whether elevated rights (administrator,
 root, sudo) are needed, and if they are, which steps need them.
 
-Point to the section's Before You Start and the feature's Shared Prerequisites
-rather than repeating them.
+Point to the section's Before You Start and the Shared Prerequisites of each
+directory above the page rather than repeating them.
 
 ### Setup
 
@@ -270,13 +309,20 @@ changing anything, with commands whose output the tester keeps: for example
 whether a service is running and how it starts, whether a file or directory
 exists and its permissions, a copy of a file, or the value of a setting.
 
+Setup is numbered steps, `### S1.`, `### S2.` and so on, following the
+mdbook-steps `SKILL.md`, which draws them as the same cards as Procedure
+steps. The `S` keeps them apart from Procedure and Cleanup steps, so "S2",
+"step 2" and "C2" are never confused. Each Setup step follows the same rules
+as a Procedure step below: one action, its commands and results following
+[Platforms](#platforms), an expected result for what it shows, and its
+`[!IMPORTANT]` or `[!CAUTION]` callout above its command.
+
 - Setup never overwrites anything it cannot restore. When it moves a file
   aside, it stops with a message if a backup from an earlier run is already
   there, rather than replacing it.
 - When the test changes nothing, Setup is one sentence saying so and why, such
-  as "This test only reads state, so there is nothing to record." It is never
-  empty.
-- Setup is not numbered steps: only the Procedure is drawn as step cards.
+  as "This test only reads state, so there is nothing to record." It then has
+  no steps, and is never empty.
 
 ### Procedure
 
@@ -303,7 +349,12 @@ mdbook-steps `SKILL.md`.
 Cleanup restores everything Setup recorded, in the reverse order it was
 changed, and ends with a way for the tester to confirm the machine is back as
 it was, such as comparing against what Setup recorded. When Setup recorded
-nothing, Cleanup is one sentence saying there is nothing to restore.
+nothing, Cleanup is one sentence saying there is nothing to restore, with no
+steps.
+
+Cleanup is numbered steps, `### C1.`, `### C2.` and so on, following the
+mdbook-steps `SKILL.md`, which draws them as the same cards as Setup and
+Procedure steps. Each Cleanup step follows the same rules as a Setup step.
 
 Cleanup can be run after a failed or abandoned test, not only after a pass,
 and never destroys anything it cannot prove the test created. For example, it
@@ -356,7 +407,7 @@ pages under `src/manual-testing/`:
   `runbook-command` blocks. They carry no execution context: their OS header
   already says where they run, which is the tester's own machine.
 - A test page does not end with a `Continue` step. Tests are not chained
-  chapters; the feature `README.md` gives their order.
+  chapters; the `README.md` of their directory gives their order.
 - Commands are kept as simple as the check needs, because the expected result
   below each one is the pass condition. The `PASS:` and `FAIL:` result lines of
   `authoring.md` are not required, but a command that wraps several steps in a

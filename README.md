@@ -9,10 +9,11 @@ Claude Code tooling for bringing good mdBook practices to other repositories.
 | `mdbook-base` | A new book, or an existing one brought up to the base settings: a missing page fails the build, page headings stay out of the sidebar, sidebar sections fold, and a wide layout. |
 | `mdbook-runbooks` | A runbook theme: command blocks with a coloured header naming where each command runs, authoring conventions for operational pages, and `runbook check`, which enforces them. |
 | `mdbook-os-shells` | Linux, macOS and Windows shell blocks, and an all-platforms block for a command that is the same on all three, each with its OS icons, colours and a copy button. |
-| `mdbook-steps` | Each numbered step under a `## Procedure` heading drawn as its own card. |
+| `mdbook-steps` | Each numbered step, in any section, drawn as its own card. |
 | `mdbook-expected` | Expected output, and `[!EXPECTED]` callouts, drawn as yellow boxes with no copy button. |
 | `mdbook-source` | Files, lines to append to a file, and snippets, each with its path in the header and a copy button. |
 | `mdbook-manual-tests` | A Manual Testing section: a directory per feature, a page per test, each written once with every command in an OS shell block, and reviewed by the `mdbook-manual-tests-checker` agent through a Stop hook. |
+| `mdbook-manual-tests-clear-history` | Deletes the manual test review history, so the checker's next review starts fresh. Run it as `/mdbook-manual-tests-clear-history`. |
 
 The block skills (`mdbook-os-shells`, `mdbook-steps`, `mdbook-expected` and
 `mdbook-source`) each work on their own, in any mdBook. `mdbook-runbooks` and
@@ -131,7 +132,7 @@ On Windows, in PowerShell:
 irm https://raw.githubusercontent.com/TonyMarkham/mdbook-llm-tools/main/install.ps1 | iex
 ```
 
-This installs all seven skills, and one agent, into your repository:
+This installs all eight skills, and one agent, into your repository:
 
 ```text
 .claude/skills/mdbook-base/            the skill
@@ -141,6 +142,7 @@ This installs all seven skills, and one agent, into your repository:
 .claude/skills/mdbook-expected/        the skill
 .claude/skills/mdbook-source/          the skill
 .claude/skills/mdbook-manual-tests/    the skill, plus bin/manual-tests (bin/manual-tests.exe on Windows)
+.claude/skills/mdbook-manual-tests-clear-history/   the skill
 .claude/agents/mdbook-manual-tests-checker.md
 ```
 

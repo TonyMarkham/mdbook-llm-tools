@@ -17,6 +17,7 @@ does that through tooling for Claude Code: MCP servers, skills and agents.
 | [mdbook-source](mdbook-source/README.md) | Skill | Draws files, lines to append and snippets with their path in a header. |
 | [mdbook-manual-tests](mdbook-manual-tests/README.md) | Skill | Writes a Manual Testing section: a directory per feature, a page per test. |
 | [mdbook-manual-tests-checker](mdbook-manual-tests/README.md#the-checker) | Agent | Reviews the manual test pages Claude writes, run by the skill's Stop hook. |
+| [mdbook-manual-tests-clear-history](mdbook-manual-tests/README.md#the-review-history) | Skill | Deletes the manual test review history. |
 
 There are no MCP servers yet.
 

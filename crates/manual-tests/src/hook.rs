@@ -24,6 +24,8 @@ const SUMMARY: &str = "SUMMARY.md";
 const BOOK_TOML: &str = "book.toml";
 const STATE_FILE: &str = "mdbook-manual-tests/reviewed";
 const CHECKER: &str = "mdbook-manual-tests-checker";
+/// The command that records a review in the history, from the project root.
+const HISTORY_COMMAND: &str = ".claude/skills/mdbook-manual-tests/bin/manual-tests history add";
 /// Stands in for the content hash of a file that has been deleted.
 const DELETED: &str = "deleted";
 
@@ -107,7 +109,7 @@ fn start_directory(input: &str, project_dir: Option<OsString>) -> Result<PathBuf
 
 /// The root of the git repository holding `start`, or `None` when `start` is
 /// not inside one.
-fn repository_root(start: &Path) -> Result<Option<PathBuf>, String> {
+pub fn repository_root(start: &Path) -> Result<Option<PathBuf>, String> {
     let output = Command::new("git")
         .arg("-C")
         .arg(start)
@@ -218,7 +220,13 @@ pub fn fnv1a(bytes: &[u8]) -> u64 {
 /// Where the record of the last review request lives: inside the git
 /// directory, so it is never committed and each worktree has its own.
 fn state_path(root: &Path) -> Result<PathBuf, String> {
-    let output = git(root, &["rev-parse", "--git-path", STATE_FILE])?;
+    git_path(root, STATE_FILE)
+}
+
+/// The absolute path of `name` inside the git directory of the repository at
+/// `root`.
+pub fn git_path(root: &Path, name: &str) -> Result<PathBuf, String> {
+    let output = git(root, &["rev-parse", "--git-path", name])?;
     let path = PathBuf::from(String::from_utf8_lossy(&output).trim());
     Ok(if path.is_absolute() {
         path
@@ -298,8 +306,11 @@ pub fn reason(files: &[(String, bool)], root: &Path) -> String {
          user rather than the code, such as output they reported. Weigh each problem \
          it reports against the conventions and the code: fix the real ones, and do not \
          act on any that are not. Where a fix needs a decision only the user can make, \
-         ask the user rather than guessing. Then tell the user what the checker found, \
-         what you changed, and which problems you dismissed and why.\n\nIf you are stopping to ask the user something these pages depend \
+         ask the user rather than guessing. Then record the review by piping the \
+         checker's problems, and each one you dismissed with why, into \
+         `{HISTORY_COMMAND}`, so later reviews do not raise them again. Tell the user \
+         what the checker found, what you changed, and which problems you dismissed \
+         and why.\n\nIf you are stopping to ask the user something these pages depend \
          on, do not review half-written pages: say so to the user, ask your question, \
          and run the checker once the pages are finished.\n\nThis hook asks again only \
          about pages that change after this point."

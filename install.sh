@@ -14,6 +14,7 @@
 #   mdbook-expected/        the skill
 #   mdbook-source/          the skill
 #   mdbook-manual-tests/    the skill, plus bin/manual-tests for this platform
+#   mdbook-manual-tests-clear-history/   the skill
 #
 # and into <repo>/.claude/agents/:
 #   mdbook-manual-tests-checker.md
@@ -72,6 +73,7 @@ mdbook-source/assets/source.css
 mdbook-source/assets/source.js
 mdbook-manual-tests/SKILL.md
 mdbook-manual-tests/reference/conventions.md
+mdbook-manual-tests-clear-history/SKILL.md
 "
 
 # Every agent, relative to agents/ in this repository. Keep this list the same
@@ -93,7 +95,8 @@ usage: install.sh [--ref <git ref>] [--repo <path>]
   --repo <path>     git repository to install into (default: the current one)
 
 Installs the mdbook-base, mdbook-runbooks, mdbook-os-shells, mdbook-steps,
-mdbook-expected, mdbook-source and mdbook-manual-tests skills into <repo>/${SKILLS_DIR}/, and the
+mdbook-expected, mdbook-source, mdbook-manual-tests and
+mdbook-manual-tests-clear-history skills into <repo>/${SKILLS_DIR}/, and the
 mdbook-manual-tests-checker agent into <repo>/${AGENTS_DIR}/.
 EOF
 }
@@ -227,5 +230,5 @@ for entry in $BINARIES; do
     fail "could not move the binary into place at ${bin_dir}/${binary}."
 done
 
-printf '%sPASS: installed mdbook-base, mdbook-runbooks, mdbook-os-shells, mdbook-steps, mdbook-expected, mdbook-source and mdbook-manual-tests to %s, and mdbook-manual-tests-checker to %s%s\n' \
+printf '%sPASS: installed mdbook-base, mdbook-runbooks, mdbook-os-shells, mdbook-steps, mdbook-expected, mdbook-source, mdbook-manual-tests and mdbook-manual-tests-clear-history to %s, and mdbook-manual-tests-checker to %s%s\n' \
   "${C_GREEN:-}" "${REPO_ROOT}/${SKILLS_DIR}" "${REPO_ROOT}/${AGENTS_DIR}" "${C_RESET:-}"

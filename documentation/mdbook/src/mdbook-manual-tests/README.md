@@ -9,7 +9,8 @@ Claude writes the procedures, from the project's code and what you tell it, and
 you run them, comparing what you see against the expected results.
 
 It puts the tests in a Manual Testing section of an mdBook, split so that no
-page gets long: a directory per feature and a page per test. Each test is
+page gets long: a directory per feature, sub-directories grouping a feature's
+tests where that makes sense, and a page per test. Each test is
 written once, rather than once for Linux, once for macOS and once for Windows.
 Every command is an OS shell block, so you always see which platforms it is
 for: one `shell-all` block when it is the same on all three, and one block per
@@ -28,16 +29,22 @@ src/
     <feature>/
       README.md               the testing summary for this feature
       <test>.md               one page per test
+      <group>/                a group of related tests, at any depth
+        README.md             the testing summary for this group
+        <test>.md
 ```
 
 - The section `README.md` summarises the testing: what it covers, the
   platforms, the features in test order and what every test needs.
 - Each feature `README.md` summarises that feature's tests, not the feature
-  itself: what they check, the order to run them and what they share.
+  itself: what they check, the order to run them and what they share. Each
+  group `README.md` does the same for its group.
 - Each test page has Purpose, Platforms, Prerequisites, Setup, Procedure and
-  Cleanup. Setup records the state the test changes, and Cleanup puts it back.
+  Cleanup. Setup records the state the test changes, in `### S1.` steps, and
+  Cleanup puts it back, in `### C1.` steps. Both are drawn as the same cards
+  as the Procedure's `### 1.` steps.
 - A test that applies to only some platforms says which, and why, on its page
-  and in its feature's `README.md`.
+  and in the `README.md` of the directory holding it.
 - `SUMMARY.md` lists the section exactly as the directories are laid out.
 
 The full rules are in the skill's `reference/conventions.md`.
@@ -52,7 +59,7 @@ book if it does not have them yet:
 
 | Skill | Used for |
 | --- | --- |
-| [mdbook-steps](../mdbook-steps/README.md) | The numbered steps of each test's Procedure. |
+| [mdbook-steps](../mdbook-steps/README.md) | The numbered steps of each test's Setup, Procedure and Cleanup, drawn as the same cards. |
 | [mdbook-os-shells](../mdbook-os-shells/README.md) | Every command: one `shell-all` block when it is the same on Linux, macOS and Windows, one block per OS otherwise. |
 | [mdbook-expected](../mdbook-expected/README.md) | The expected result of each step. |
 | [mdbook-source](../mdbook-source/README.md) | Files and configuration the tester writes by hand. |
@@ -83,6 +90,11 @@ checks the writing, not the outcome of a test run:
 - commands, options, paths and output match the project's code; and
 - links resolve.
 
+It reports only problems that matter to the tester, their machine or the book,
+and ignores minutiae such as wording and formatting. Each fix changes a page
+and asks for another review, so a checker that flagged small things would keep
+a session going for hours.
+
 It cannot change a page. Besides Read, Grep and Glob, it has Bash, which its
 instructions limit to commands that only find and read files, such as `find`
 and `grep`, because some versions of Claude Code have no Grep or Glob tool. It
@@ -92,6 +104,21 @@ with a `PASS:` or `FAIL:` line.
 
 Claude passes it the facts you gave, such as output you captured, so it does
 not report them as untraced.
+
+## The Review History
+
+After each review, Claude records it with `bin/manual-tests history add`: the
+files reviewed, the problems fixed, the ones dismissed and why, and any waiting
+on you. The checker reads the history with `bin/manual-tests history show`
+before its next review, so it does not raise a dismissed problem again, or
+re-review text an earlier review passed, unless that text has changed.
+
+The history is `mdbook-manual-tests/reviews.md` inside the repository's git
+directory (usually `.git/`), so it is never committed, and each clone or
+worktree has its own.
+
+To start afresh, run `/mdbook-manual-tests-clear-history`, which deletes it.
+Claude only runs that skill when you invoke it.
 
 ## The Stop Hook
 
@@ -108,8 +135,8 @@ At the end of each turn, the hook runs `bin/manual-tests stop-hook`, which:
    a review; and
 3. otherwise blocks the turn from ending, and tells Claude to run the checker on
    those files, fix the problems it judges real, ask you about anything only
-   you can decide, and tell you what it found, what it changed, and which
-   problems it dismissed and why.
+   you can decide, record the review in the history, and tell you what it
+   found, what it changed, and which problems it dismissed and why.
 
 The hook records what it asked about in `mdbook-manual-tests/reviewed` inside
 the repository's git directory (usually `.git/`), so it is never committed. The
@@ -139,7 +166,7 @@ changed pages and the hook did not ask.
 | --- | --- |
 | `SKILL.md` | The instructions Claude Code loads, and the Stop hook. |
 | `reference/conventions.md` | The layout, page structure and writing rules, read by both the skill and the checker. |
-| `bin/manual-tests` | The Stop hook binary, put there by the install scripts and never committed. |
+| `bin/manual-tests` | The Stop hook and review history binary, put there by the install scripts and never committed. |
 
 The checker agent is installed separately, as
 `.claude/agents/mdbook-manual-tests-checker.md`. Claude Code loads agents when a

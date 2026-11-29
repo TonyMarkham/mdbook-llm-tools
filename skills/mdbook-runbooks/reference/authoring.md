@@ -34,9 +34,9 @@ Action
 [Next runbook title](next-runbook.md)
 ````
 
-- Steps are `### N.` headings under `## Procedure`. A heading that does not
-  start with a number is not a step. The mdbook-steps skill draws each step as
-  a card; its `SKILL.md` has the full rules.
+- Steps are numbered `### N.` headings, in whatever section needs them. A
+  heading that does not start with a number is not a step. The mdbook-steps
+  skill draws each step as a card; its `SKILL.md` has the full rules.
 - The final step of a chapter that is part of a sequence is `Continue`, holding
   a link to the next chapter.
 - Do not add empty prerequisites, metadata, rollback or troubleshooting

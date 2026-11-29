@@ -3,26 +3,26 @@
 /*
  * Step cards for mdBook.
  *
- * Wraps each numbered "### N." step under a "## Procedure" heading in a
- * <section class="step-card">, which steps.css draws as a card with the step
- * heading as its title bar. A card holds its heading and everything after it,
- * up to the next numbered step or the end of the procedure.
+ * Wraps each numbered step in a <section class="step-card">, which steps.css
+ * draws as a card with the step heading as its title bar. A step is a "###"
+ * heading whose text starts with a number and a full stop, optionally after a
+ * capital letter: "### 1.", "### S1.", "### C1.". It can sit in any section
+ * of a page, and every step gets the same card.
  *
- * The procedure ends at the next h1 or h2, or at the page break mdBook's print
- * page puts between chapters. The print page holds every chapter in one
- * <main>, so without those two stops the last card of a chapter would take in
- * the start of the next one.
+ * A card holds its heading and everything after it, up to the next step, the
+ * next h1 or h2, or the page break mdBook's print page puts between chapters.
+ * The print page holds every chapter in one <main>, so without that last stop
+ * the last card of a chapter would take in the start of the next one.
  *
  * mdBook renders a page as flat siblings inside <main>, so this only moves
  * existing elements. It can run before or after other scripts that wrap code
  * blocks: moving an element keeps its event listeners.
  */
 
-const PROCEDURE_HEADING_TEXT = "procedure";
-const STEP_HEADING_PATTERN = /^\d+\./;
+const STEP_HEADING_PATTERN = /^[A-Z]?\d+\./;
 const STEP_CARD_CLASS = "step-card";
 
-function endsProcedure(node) {
+function endsCard(node) {
   if (node.tagName === "H1" || node.tagName === "H2") {
     return true;
   }
@@ -37,17 +37,10 @@ function isStepHeading(node) {
 }
 
 function initializeStepCards() {
-  for (const heading of document.querySelectorAll("main h2")) {
-    if (heading.textContent.trim().toLowerCase() !== PROCEDURE_HEADING_TEXT) {
-      continue;
-    }
-
-    let node = heading.nextElementSibling;
+  for (const main of document.querySelectorAll("main")) {
     let card = null;
 
-    while (node && !endsProcedure(node)) {
-      const next = node.nextElementSibling;
-
+    for (const node of [...main.children]) {
       if (isStepHeading(node)) {
         card = document.createElement("section");
         card.className = STEP_CARD_CLASS;
@@ -57,13 +50,13 @@ function initializeStepCards() {
         }
 
         node.before(card);
+      } else if (endsCard(node)) {
+        card = null;
       }
 
       if (card) {
         card.append(node);
       }
-
-      node = next;
     }
   }
 }
