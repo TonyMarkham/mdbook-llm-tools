@@ -98,7 +98,8 @@ or the facts you were given say the user agreed. In particular, report:
 
 - a Next step that was removed, or that no longer links to the page after it;
 - a step, command, expected result, callout, file or link that is gone;
-- captured output that was replaced, or marked reconstructed again;
+- captured output that was replaced, or given the `__reconstructed__` class
+  again;
 - a reason that is gone, such as why a step leaves out a platform, or a note
   that a result is unverified;
 - a line that now sits above a different block, or in a different step, from
@@ -162,8 +163,10 @@ Review every changed file, and also everything a change can break:
   Windows differs, are correct; do not report them.
 - **Expected results.** Report vague ones ("it works", "no errors"), pass
   conditions in a Purpose that no expected result checks, and any
-  `expected-result` block that lacks the sentence marking it reconstructed
-  when nothing you were given says it was captured. Where a step has several
+  `expected-result` block that lacks the `__reconstructed__` class when nothing
+  you were given says it was captured, including one still followed by the
+  old sentence "This output is reconstructed from the source, not captured
+  from a run." instead. Where a step has several
   alternative results, read its command and the steps it refers to, work out
   which result each condition gives, and report a line that is not directly
   above the block it names, a line above a block it does not describe, and an

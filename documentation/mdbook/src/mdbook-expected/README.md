@@ -6,7 +6,9 @@
 see after doing something. Literal output and results described in prose both
 render as a yellow box, with a header holding a collapse chevron, a tick icon
 and the label "Expected result". Neither has a copy button, because an
-expected result is read, not reused.
+expected result is read, not reused. Literal output worked out from the source
+rather than captured from a run is marked as reconstructed, with a red outline
+and a note in its header.
 
 ## The Blocks
 
@@ -26,6 +28,15 @@ mdbook v0.5.4
 
 Your version may be newer.
 
+Literal output worked out from the source rather than captured from a run, such
+as the last line `install.sh` prints, read from the script:
+
+```text expected-result __reconstructed__
+PASS: installed mdbook-base, mdbook-runbooks, mdbook-os-shells, mdbook-steps, mdbook-expected, mdbook-source, mdbook-manual-tests and mdbook-manual-tests-clear-history to /home/you/project/.claude/skills, and mdbook-manual-tests-checker to /home/you/project/.claude/agents
+```
+
+Both paths start with the root of the repository you installed into.
+
 A result that is a description rather than literal output:
 
 > [!EXPECTED]
@@ -44,6 +55,18 @@ mdbook v0.5.4
 ```
 ````
 
+When the output was worked out from the source rather than captured from a
+run, add the `__reconstructed__` class after `expected-result`. The box then
+has a red outline, and its header says "Reconstructed from the source, not
+captured from a run". When output captured from a real run replaces it, remove
+the class.
+
+````markdown source
+```text expected-result __reconstructed__
+PASS: example.service is active.
+```
+````
+
 For a result described in prose, use the `[!EXPECTED]` callout, keeping the `>`
 marker on every line, including blank ones:
 
@@ -54,8 +77,10 @@ marker on every line, including blank ones:
 ```
 
 - Put the expected result directly below the command or action it belongs to.
-- Prefer output captured from a real run, and mark reconstructed or
-  illustrative output as such.
+- Prefer output captured from a real run, and mark reconstructed output with
+  the `__reconstructed__` class.
+- Mark illustrative output, such as an example that is not what this command
+  prints, as such in a sentence below the block.
 - When a value varies between runs, such as a version, a timestamp or a path,
   say so in a sentence below the block rather than inventing placeholder
   syntax.
@@ -92,8 +117,9 @@ shows when the book is opened straight from disk.
 | `--expected-header-text` | `#3a2c00` | The header text and icons. |
 | `--expected-background` | `#fff4c2` | The body background. |
 | `--expected-text` | `#3a2c00` | The body text. |
-| `--expected-border` | `#c99a06` | The outline. |
+| `--expected-border` | `#c99a06` | The border. |
 | `--expected-hover` | `#d9a90f` | The chevron on hover. |
+| `--expected-reconstructed-outline` | `#d32f2f` | The outline of a reconstructed box. |
 | `--expected-radius` | `1.2rem` | The corner radius. |
 
 To change them for one book, override those properties in the book's own

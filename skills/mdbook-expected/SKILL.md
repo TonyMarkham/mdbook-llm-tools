@@ -14,6 +14,7 @@ read, not reused.
 | Markdown | Use for |
 | --- | --- |
 | ```` ```text expected-result ```` | Literal output the reader compares against. |
+| ```` ```text expected-result __reconstructed__ ```` | Literal output worked out from the source, not captured from a run. |
 | `> [!EXPECTED]` | A result described in prose. |
 
 Files in this skill, relative to this `SKILL.md`:
@@ -63,8 +64,20 @@ on every line, including blank ones:
 ```
 
 - Put the expected result directly below the command or action it belongs to.
-- Prefer output captured from a real run. Mark reconstructed or illustrative
-  output as such, in a sentence below the block.
+- Prefer output captured from a real run. When the output was worked out from
+  the source instead, add the `__reconstructed__` class after `expected-result`:
+
+  ````markdown
+  ```text expected-result __reconstructed__
+  PASS: example.service is active.
+  ```
+  ````
+
+  The box then has a red outline, and its header says "Reconstructed from the
+  source, not captured from a run", so no sentence below the block is needed.
+  When output captured from a real run replaces it, remove the class.
+- Mark illustrative output, such as an example that is not what this command
+  prints, as such in a sentence below the block.
 - When a value varies between runs, such as a UUID, a timestamp or a path, say
   so in a sentence below the block rather than inventing placeholder syntax.
 - Use `text` as the language unless the output really is in a language worth
@@ -81,8 +94,9 @@ page you change in the built book before reporting it done.
 The box is set by CSS properties in `expected.css`: `--expected-header` and
 `--expected-header-text` for the header, `--expected-background` and
 `--expected-text` for the body, `--expected-border` for the outline,
-`--expected-hover` for the chevron on hover, and `--expected-radius` for the
-corner radius. To change them for one book, override those properties in the
+`--expected-hover` for the chevron on hover, `--expected-reconstructed-outline`
+for the outline of a reconstructed box, and `--expected-radius` for the corner
+radius. To change them for one book, override those properties in the
 book's own stylesheet rather than editing `expected.css`, so a later update of
 the skill's files does not lose the change. Keep the header text and body text
 dark enough to read against their backgrounds.

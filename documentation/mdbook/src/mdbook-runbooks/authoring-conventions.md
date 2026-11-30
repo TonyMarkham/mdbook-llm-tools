@@ -48,7 +48,9 @@ skill.
   [mdbook-expected](../mdbook-expected/README.md) skill draws both.
 - Prefer output captured from a real run.
 - When a value varies between runs, say so below the block.
-- Mark reconstructed or illustrative output as such.
+- Mark reconstructed output with the `__reconstructed__` class, as in
+  `text expected-result __reconstructed__`, and illustrative output in a
+  sentence below the block.
 
 ## Admonitions
 

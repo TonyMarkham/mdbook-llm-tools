@@ -53,7 +53,9 @@ The language always comes first.
 | `source` | A file, lines to append to one, or a snippet the reader reproduces by hand. | Yes | mdbook-source |
 | `expected-result` | Literal output the reader compares against. | No | mdbook-expected |
 
-A fence has at most one of these classes. See
+A fence has at most one of these classes. `__reconstructed__` is not one of
+them: it only follows `expected-result`, to mark output worked out from the
+source. See
 [Non-executable blocks](#non-executable-blocks) and
 [Expected output](#expected-output).
 
@@ -108,8 +110,19 @@ Action
 
 Prefer output captured from a real run. When a value varies between runs (a
 UUID, a timestamp, a fingerprint), say so in a sentence below the block rather
-than inventing placeholder syntax. Mark reconstructed or illustrative output
-as such.
+than inventing placeholder syntax.
+
+When the output was worked out from the source rather than captured from a
+run, add the `__reconstructed__` class after `expected-result`. The box then
+has a red outline and a header note saying so. Remove the class when output
+captured from a real run replaces it.
+
+```text expected-result __reconstructed__
+Action
+```
+
+Mark illustrative output, such as an example that is not what the command
+prints, in a sentence below the block.
 
 When the expected result is a description rather than literal output, use the
 `[!EXPECTED]` callout:

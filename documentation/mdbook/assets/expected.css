@@ -3,8 +3,9 @@
  *
  * expected.js wraps every `expected-result` code block and every `[!EXPECTED]`
  * blockquote in a container with a coloured header: collapse chevron, tick
- * icon and label. Override any --expected-* property in a book's own
- * stylesheet to change the colours or the corner radius.
+ * icon and label. A code block that also carries the `__reconstructed__` class
+ * gets a note at the end of its header and a red outline. Override any --expected-* property in
+ * a book's own stylesheet to change the colours or the corner radius.
  */
 
 :root {
@@ -15,6 +16,7 @@
   --expected-text: #3a2c00;
   --expected-border: #c99a06;
   --expected-hover: #d9a90f;
+  --expected-reconstructed-outline: #d32f2f;
 }
 
 .expected-container,
@@ -25,6 +27,14 @@
   border: 0;
   background: transparent;
   color: inherit;
+}
+
+/* A red outline around the whole box, header and body, so reconstructed
+   output stands out from captured output. The radius makes the outline
+   follow the box's rounded corners. */
+.expected-container--reconstructed {
+  border-radius: var(--expected-radius);
+  outline: 3px solid var(--expected-reconstructed-outline);
 }
 
 .expected-header {
@@ -69,10 +79,20 @@
   background: var(--expected-hover);
 }
 
+/* The icon, label and any reconstructed note. A note that does not fit drops
+   below the label, inside this group, leaving the toggle full height. */
+.expected-title {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+  padding-inline-start: 1.2rem;
+}
+
 .expected-icon {
   display: inline-flex;
   align-items: center;
-  padding-inline-start: 1.2rem;
 }
 
 .expected-icon svg {
@@ -93,6 +113,18 @@
   font-weight: 700;
   letter-spacing: 0.035em;
   text-transform: uppercase;
+}
+
+/* Output worked out from the source rather than captured from a run. */
+.expected-reconstructed {
+  align-self: center;
+  margin: 0.6rem 1.2rem 0.6rem auto;
+  padding: 0.2rem 0.8rem;
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  border-radius: 0.6rem;
+  font-size: 1.2rem;
+  font-style: italic;
+  line-height: 1.4;
 }
 
 /* The body: literal output, or the prose of an [!EXPECTED] callout. */

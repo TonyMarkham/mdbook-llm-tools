@@ -469,16 +469,24 @@ another block:
   "On Windows:", and the line naming which of several results a block is,
   such as "If S1 printed `backed-up`:".
 - A sentence about what is in a block goes directly below it. That is the
-  sentence marking it reconstructed, and the sentence describing a value that
-  varies.
+  sentence describing a value that varies.
+
+Whether a block is reconstructed is marked on the block itself, so it cannot
+end up on another block.
 
 The rules for each:
 
-- Every reconstructed `expected-result` block is followed by the sentence
-  "This output is reconstructed from the source, not captured from a run."
+- Every reconstructed `expected-result` block carries the `__reconstructed__`
+  class after `expected-result`, as in
+  ```` ```text expected-result __reconstructed__ ````. The mdbook-expected skill
+  draws it with a red outline and a header saying it is reconstructed from
+  the source, not captured from a run, so no sentence below it says so.
 - When the tester reports what a run actually printed, the block is replaced
-  with that output and the sentence is removed. Captured output is never
-  replaced with reconstructed output, nor marked reconstructed again.
+  with that output and the class is removed. Captured output is never
+  replaced with reconstructed output, nor given the class again.
+- A block on an existing page that is followed by the sentence "This output is
+  reconstructed from the source, not captured from a run." is given the
+  `__reconstructed__` class, and the sentence is removed.
 - A value that varies between runs or machines, such as a fingerprint, home
   directory, timestamp or process ID, is described in a sentence below the
   block rather than replaced with placeholder syntax.

@@ -103,7 +103,7 @@ the user agrees.
    exit 0 too.
 
 When the user reports what a step actually printed, replace the reconstructed
-expected result with it and remove the sentence marking it reconstructed.
+expected result with it and remove the `__reconstructed__` class from its block.
 
 ## Review
 

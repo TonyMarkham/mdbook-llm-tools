@@ -87,8 +87,9 @@ book if it does not have them yet:
 - It never runs a test, its Setup or its Cleanup. Those change the machine, so
   you run them.
 - Because it does not run them, the expected output it writes is reconstructed
-  from the code, and each such block says so. When you tell it what a step
-  really printed, it replaces the block and removes that sentence.
+  from the code, and each such block is marked reconstructed, with a red
+  outline and a note in its header. When you tell it what a step really
+  printed, it replaces the block and removes that mark.
 - When the code does not settle what a step should show, it asks you rather
   than guessing.
 

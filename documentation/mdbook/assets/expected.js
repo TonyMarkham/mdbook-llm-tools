@@ -16,12 +16,19 @@
  *
  * Neither gets a copy button: an expected result is read, not reused.
  *
+ * A code block that also carries the `__reconstructed__` class holds output
+ * worked out from the source rather than captured from a run, as in
+ * ```text expected-result __reconstructed__. Its header says so, so the
+ * reader knows the output may not match a real run exactly.
+ *
  * Wrapped in a function so nothing leaks into the page's global scope.
  */
 (() => {
   const CODE_CLASS = "expected-result";
   const PROSE_MARKER = "[!EXPECTED]";
   const LABEL = "Expected result";
+  const RECONSTRUCTED_CLASS = "__reconstructed__";
+  const RECONSTRUCTED_NOTE = "Reconstructed from the source, not captured from a run";
   const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 
   let blockCount = 0;
@@ -84,7 +91,16 @@
     return button;
   }
 
-  function createHeader(target, container) {
+  // The note sits in the header, not the body, so it still shows when the
+  // block is collapsed and when the page is printed.
+  function createReconstructedNote() {
+    const note = document.createElement("span");
+    note.className = "expected-reconstructed";
+    note.textContent = RECONSTRUCTED_NOTE;
+    return note;
+  }
+
+  function createHeader(target, container, reconstructed) {
     const header = document.createElement("div");
     header.className = "expected-header";
 
@@ -92,7 +108,17 @@
     label.className = "expected-label";
     label.textContent = LABEL;
 
-    header.append(createToggle(target, container), createIcon(), label);
+    // The icon, label and any note wrap within this group on a narrow page,
+    // so the toggle still runs the full height of the header.
+    const title = document.createElement("span");
+    title.className = "expected-title";
+    title.append(createIcon(), label);
+
+    if (reconstructed) {
+      title.append(createReconstructedNote());
+    }
+
+    header.append(createToggle(target, container), title);
     return header;
   }
 
@@ -104,10 +130,16 @@
         continue;
       }
 
+      const reconstructed = code.classList.contains(RECONSTRUCTED_CLASS);
       const container = document.createElement("div");
       container.className = "expected-container expected-container--code";
+
+      if (reconstructed) {
+        container.classList.add("expected-container--reconstructed");
+      }
+
       pre.before(container);
-      container.append(createHeader(pre, container), pre);
+      container.append(createHeader(pre, container, reconstructed), pre);
     }
   }
 
@@ -129,7 +161,7 @@
       }
 
       quote.className = "expected-container expected-container--prose";
-      quote.append(createHeader(content, quote), content);
+      quote.append(createHeader(content, quote, false), content);
     }
   }
 
