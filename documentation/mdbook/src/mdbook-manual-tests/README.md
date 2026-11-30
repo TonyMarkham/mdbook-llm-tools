@@ -34,25 +34,41 @@ src/
         <test>.md
 ```
 
+- Every page is laid out in the order you work through it: what you must do
+  first comes before anything that sends you on.
 - The section `README.md` summarises the testing: what it covers, the
-  platforms, the features in test order and what every test needs.
+  platforms, what every test needs, then the features in test order.
 - Each feature `README.md` summarises that feature's tests, not the feature
-  itself: what they check, the order to run them and what they share. Each
+  itself: what they check, what they share, then the order to run them. Each
   group `README.md` does the same for its group.
-- Each test page has Purpose, Platforms, Prerequisites, Setup, Procedure and
-  Cleanup. Setup records the state the test changes, in `### S1.` steps, and
-  Cleanup puts it back, in `### C1.` steps. Both are drawn as the same cards
-  as the Procedure's `### 1.` steps.
+- Each test page has Purpose, Platforms, Prerequisites, Setup, Procedure,
+  Cleanup and Next. Setup records the state the test changes, in `### S1.`
+  steps, and Cleanup puts it back, in `### C1.` steps. Both are drawn as the
+  same cards as the Procedure's `### 1.` steps, and both always have at least
+  one, even if it only says there is nothing to record or restore. Anything
+  a Prerequisites section has you run is a `### P1.` step.
+- Every page ends with a Next step, `### N1.`, linking to the page after it in
+  `SUMMARY.md`, so following Next from the section `README.md` takes you
+  through every test in order. The last page has `### N1. Finish`.
+- Where a step can give one of several results, each result has its own block
+  with a line directly above it saying when to expect it.
 - A test that applies to only some platforms says which, and why, on its page
   and in the `README.md` of the directory holding it.
 - `SUMMARY.md` lists the section exactly as the directories are laid out.
+- Links to a summary page name its `README.md`. They work in the built book
+  because of the mdbook-base settings; see
+  [Links To A README.md](../mdbook-base/README.md#links-to-a-readmemd).
+- When Claude rewrites or reorganises existing pages, it keeps everything you
+  use on them, such as Next steps and output you captured, and checks its
+  diff for anything it lost.
 
 The full rules are in the skill's `reference/conventions.md`.
 
 The book itself comes from the [mdbook-base](../mdbook-base/README.md) skill,
 which creates it, or brings an existing one up to its settings, before the
 section is added. Among them, page headings such as each test's Setup and
-numbered steps stay out of the sidebar, and the feature sections fold.
+numbered steps stay out of the sidebar, the feature sections fold, and links
+to a `README.md` work in the built book.
 
 A test page uses blocks from four other skills, which the skill sets up in the
 book if it does not have them yet:
@@ -83,24 +99,33 @@ checks the writing, not the outcome of a test run:
 
 - the layout, `SUMMARY.md` and the summary tables all list the same pages, in
   the same order;
+- following Next from the section `README.md` visits every page once, in that
+  order, and every page puts what you do first before anything that sends you
+  on;
 - every test page has its sections, one behaviour, real expected results, and
   a Cleanup that restores what Setup recorded;
+- each line saying which result to expect sits directly above its block;
 - nothing is repeated once per platform, and every platform-specific test says
   why;
-- commands, options, paths and output match the project's code; and
-- links resolve.
+- commands, options, paths and output match the project's code;
+- nothing you use was lost or moved by the change: it compares each changed
+  page with its last committed version; and
+- every link and anchor works in the built book, which it builds into a
+  temporary directory, not only in the Markdown.
 
 It reports only problems that matter to the tester, their machine or the book,
-and ignores minutiae such as wording and formatting. Each fix changes a page
-and asks for another review, so a checker that flagged small things would keep
-a session going for hours.
+and ignores minutiae such as wording and formatting that change nothing you do
+or see. A label moved onto the wrong block, or a lost Next step, is not
+minutiae. Each fix changes a page and asks for another review, so a checker
+that flagged small things would keep a session going for hours.
 
 It cannot change a page. Besides Read, Grep and Glob, it has Bash, which its
-instructions limit to commands that only find and read files, such as `find`
-and `grep`, because some versions of Claude Code have no Grep or Glob tool. It
-reports each problem as `path:line: problem — rule`, lists anything it could
-not trace to the code under "Needs confirmation" for you to settle, and ends
-with a `PASS:` or `FAIL:` line.
+instructions limit to commands that only find and read files, such as `find`,
+`grep` and `git diff`, because some versions of Claude Code have no Grep or
+Glob tool, and to `mdbook build` into a new temporary directory outside the
+repository. It reports each problem as `path:line: problem — rule`, lists
+anything it could not trace to the code under "Needs confirmation" for you to
+settle, and ends with a `PASS:` or `FAIL:` line.
 
 Claude passes it the facts you gave, such as output you captured, so it does
 not report them as untraced.

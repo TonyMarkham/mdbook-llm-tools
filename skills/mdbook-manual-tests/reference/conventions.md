@@ -19,6 +19,22 @@ a setting is changed.
 Each test checks one behaviour. A test passes when every expected result in it
 matches what the tester sees.
 
+## The order the tester works in
+
+A tester works through the section from its first page to its last, and
+through each page from top to bottom. Everything in the section is written in
+that order, and every rule below that orders things follows from it:
+
+- The pages are read in `SUMMARY.md` order. Every page ends with a Next step
+  linking to the page after it, as [Next](#next) describes, so the tester can
+  always get from one page to the next.
+- On every page, what the tester must read or do first comes before anything
+  that sends them on. Prerequisites come before the tables and steps that link
+  to the tests, Setup comes before the Procedure, and Cleanup comes before
+  Next.
+- Within a step, what changes whether the tester runs a command goes above
+  it, and what they should see goes below it.
+
 ## Layout
 
 The manual testing section is one directory, `src/manual-testing/`, holding a
@@ -60,15 +76,19 @@ under the directory holding it:
     - [Create The Default Config](manual-testing/config-file/create-default-config.md)
     - [Keep An Existing Config](manual-testing/config-file/keep-existing-config.md)
   - [Background Service](manual-testing/background-service/README.md)
-    - [Start At Login](manual-testing/background-service/start-at-login.md)
     - [Set The Service Startup Type](manual-testing/background-service/service-startup-type.md)
+    - [Start At Login](manual-testing/background-service/start-at-login.md)
 ```
 
 - Every page in `manual-testing/` is listed, and every listed page exists.
 - Features are listed in the order the section `README.md` says to test them,
   and the tests and groups in a directory in the order its `README.md` says to
   run them.
+- This order, read from top to bottom, is the order the tester works through
+  the pages in, and the order the Next steps follow.
 - The link text of an entry is the page's `#` title.
+- `SUMMARY.md` lists each summary page by its file, `README.md`, as the pages
+  themselves link to it; see [Links](#links).
 - The section may sit at the top level of `SUMMARY.md` or nested under another
   entry, but its feature, group and test entries are always nested beneath it
   as above.
@@ -107,9 +127,9 @@ Every command is an mdbook-os-shells block, following that skill's
 - Expected results and files follow the same rule: one block when they are the
   same on every platform, one per platform only when they differ. A
   per-platform block that is not an OS shell block, such as an expected result
-  or a source block, is introduced by a short line naming its platform, such as
-  "On Windows:". OS shell blocks name their platform in their header and need
-  no such line.
+  or a source block, is introduced by a short line directly above it naming its
+  platform, such as "On Windows:". OS shell blocks name their platform in their
+  header and need no such line.
 
 A test that applies to fewer than all of the section's platforms says which it
 applies to and why, both on its own page and in the `README.md` of the
@@ -132,41 +152,53 @@ automatically.
 
 Linux, macOS and Windows.
 
-## Features
-
-| Feature | What its tests cover | Platforms |
-| --- | --- | --- |
-| [Config File](config-file/README.md) | Creating the default configuration file, and keeping one that already exists. | All |
-| [Background Service](background-service/README.md) | Starting the service when the user logs in. | All; Start At Login is Linux and macOS only, Set The Service Startup Type is Windows only |
-
-## Order
-
-### 1. Config File
-
-Why it comes first: the other features' tests need a config file to exist.
-
-### 2. Background Service
-
-Why it comes here.
-
 ## Before You Start
 
 What every test needs: machines or virtual machines, accounts, privileges, how
 to install the build under test, and the warning that the tests change the
 machine's state.
+
+## Features
+
+| Feature | What its tests cover | Platforms |
+| --- | --- | --- |
+| [Config File](config-file/README.md) | Creating the default configuration file, and keeping one that already exists. | All |
+| [Background Service](background-service/README.md) | Starting the service when the user logs in. | All; Set The Service Startup Type is Windows only, Start At Login is Linux and macOS only |
+
+## Order
+
+### 1. Config File
+
+[Config File](config-file/README.md) comes first: the other features' tests need a
+config file to exist.
+
+### 2. Background Service
+
+[Background Service](background-service/README.md) comes here because ...
+
+## Next
+
+### N1. Go on to Config File
+
+Start with [Config File](config-file/README.md), the first feature.
 ````
 
 - The Platforms section names the platforms, and nothing else.
-- The Features table lists every feature directory, in test order.
-- The Order section is numbered steps, `### 1.` and on, one per feature in
-  test order, following the mdbook-steps `SKILL.md`. Each step names the
-  feature, links to its `README.md`, and says why it comes there: which
-  features' tests depend on it.
+- Before You Start is never left out: every test needs at least the build
+  under test installed, and the warning that the tests change the machine. It
+  comes before Features and Order, because the tester does it before any test.
+  It follows the rules in [Prerequisites sections](#prerequisites-sections).
+- The Features table lists every feature directory, in test order, each
+  linking to its `README.md`.
 - Its Platforms column says `All` when every test in the feature applies to
   every platform. Otherwise it names the platforms the feature's tests cover
   between them, followed by each test that applies to fewer, as in the example:
   `All; <test> is <platforms> only`, or `Linux and macOS; <test> is Linux only`.
-- Leave out `## Before You Start` only when there truly is nothing shared.
+- The Order section is numbered steps, `### 1.` and on, one per feature in
+  test order, following the mdbook-steps `SKILL.md`. Each step names the
+  feature, links to its `README.md`, and says why it comes there: which
+  features' tests depend on it.
+- Next follows [Next](#next).
 
 ## A feature or group README.md
 
@@ -181,38 +213,63 @@ of that group in the same way. Both have these sections, in this order:
 
 What this feature's tests check, as behaviours a user would recognise.
 
+## Shared Prerequisites
+
+What every test in this feature needs, beyond the section's Before You Start
+and the Shared Prerequisites of each directory above it.
+
 ## Tests
 
 | Test | What it checks | Platforms |
 | --- | --- | --- |
-| [Start At Login](start-at-login.md) | The service is running after the user logs in. | Linux and macOS only: Windows starts the service through its startup type, which Set The Service Startup Type covers. |
 | [Set The Service Startup Type](service-startup-type.md) | The service's startup type is Automatic after installing. | Windows only: only Windows services have a startup type. |
+| [Start At Login](start-at-login.md) | The service is running after the user logs in. | Linux and macOS only: Windows starts the service through its startup type, which Set The Service Startup Type covers. |
 
 ## Order
 
 ### 1. Set The Service Startup Type
 
-Why it comes first.
+[Set The Service Startup Type](service-startup-type.md) comes first because ...
 
 ### 2. Start At Login
 
-Why it comes here, and any test before it that it depends on.
+[Start At Login](start-at-login.md) comes here because ..., and any test before
+it that it depends on.
 
-## Shared Prerequisites
+## Next
 
-What every test in this feature needs, beyond the section's Before You Start
-and the Shared Prerequisites of each directory above it.
+### N1. Go on to Set The Service Startup Type
+
+[Set The Service Startup Type](service-startup-type.md) is the first test in
+this feature.
 ````
 
+- Shared Prerequisites comes before Tests and Order, because the tester meets
+  it before any test. Leave it out when there are none. It follows the rules in
+  [Prerequisites sections](#prerequisites-sections).
 - The Tests table lists every test page and every group directly in the
   directory, in run order. A group's row links to its `README.md`.
+- Its Platforms column says `All`, or names the platforms the test applies to
+  and, in a few words, why.
 - The Order section is numbered steps, `### 1.` and on, one per test or group
   in run order, following the mdbook-steps `SKILL.md`. Each step names the
   test or group, links to it, and says why it comes there and which test or
   group before it it depends on.
-- Its Platforms column says `All`, or names the platforms the test applies to
-  and, in a few words, why.
-- Leave out `## Shared Prerequisites` when there are none.
+- Next follows [Next](#next).
+
+## Prerequisites sections
+
+The section's Before You Start, a directory's Shared Prerequisites and a test
+page's Prerequisites each say what the tester needs before going on.
+
+- Each opens with a list of what is needed.
+- Anything in it the tester has to run, such as installing the build under
+  test or checking its version, is a numbered step after the list, `### P1.`,
+  `### P2.` and on, following the mdbook-steps `SKILL.md`, so it is drawn as
+  the same card as every other step. Each `P` step follows the same rules as a
+  Setup step.
+- Point to the section's Before You Start and to the Shared Prerequisites of
+  each directory above the page that has them, rather than repeating them.
 
 ## A test page
 
@@ -266,6 +323,12 @@ One line saying what this step does.
 One line saying what this step restores.
 
 ### C2. ...
+
+## Next
+
+### N1. Go on to Background Service
+
+[Background Service](../background-service/README.md) is the next feature.
 ````
 
 ### Purpose
@@ -277,13 +340,15 @@ condition the pass depends on has an expected result in the Procedure.
 ### Platforms
 
 Either `All.` or the platforms the test applies to, then `only.`, then the
-reason:
+reason, then a line sending testers on the other platforms on to Next:
 
 ```markdown
 ## Platforms
 
 Windows only. Only Windows services have a startup type. Linux and macOS start
 the service at login instead, which [Start At Login](start-at-login.md) covers.
+
+On Linux and macOS, skip this test and go straight to [Next](#next).
 ```
 
 The reason explains why the behaviour exists on only those platforms, and
@@ -296,10 +361,8 @@ always among those in the section `README.md`.
 A list of everything the tester needs before Setup: the build under test, the
 tests that must have passed first (as links), accounts, network access, and the
 privileges the test needs. Always say whether elevated rights (administrator,
-root, sudo) are needed, and if they are, which steps need them.
-
-Point to the section's Before You Start and the Shared Prerequisites of each
-directory above the page rather than repeating them.
+root, sudo) are needed, and if they are, which steps need them. It follows the
+rules in [Prerequisites sections](#prerequisites-sections).
 
 ### Setup
 
@@ -314,15 +377,17 @@ mdbook-steps `SKILL.md`, which draws them as the same cards as Procedure
 steps. The `S` keeps them apart from Procedure and Cleanup steps, so "S2",
 "step 2" and "C2" are never confused. Each Setup step follows the same rules
 as a Procedure step below: one action, its commands and results following
-[Platforms](#platforms), an expected result for what it shows, and its
-`[!IMPORTANT]` or `[!CAUTION]` callout above its command.
+[Platforms](#platforms) and [Expected results](#expected-results), an expected
+result for what it shows, and its `[!IMPORTANT]` or `[!CAUTION]` callout above
+its command.
 
 - Setup never overwrites anything it cannot restore. When it moves a file
   aside, it stops with a message if a backup from an earlier run is already
   there, rather than replacing it.
-- When the test changes nothing, Setup is one sentence saying so and why, such
-  as "This test only reads state, so there is nothing to record." It then has
-  no steps, and is never empty.
+- When the test changes nothing, Setup still has one step, so it is drawn and
+  read like every other: `### S1. Nothing to record`, saying so and why, such
+  as "This test only reads state, so there is nothing to record." It has no
+  command.
 
 ### Procedure
 
@@ -331,12 +396,14 @@ mdbook-steps `SKILL.md`.
 
 - Each step does one action and shows what to look for.
 - Every step whose action produces something the tester can observe has an
-  expected result directly below the command or action it belongs to, using
-  the mdbook-expected blocks: an `expected-result` code block for literal
-  output, and an `[!EXPECTED]` callout for a result described in prose.
+  expected result directly below the command or action it belongs to, with
+  nothing between them but the line introducing the result, using the
+  mdbook-expected blocks: an `expected-result` code block for literal output,
+  and an `[!EXPECTED]` callout for a result described in prose.
 - Commands, expected results and files follow the rules in
   [Platforms](#platforms). A step that leaves out one of the test's platforms
-  says why, such as "On Windows there is nothing to do here, because…".
+  says why, where that platform's block would be, such as "On Windows there is
+  nothing to do here, because…".
 - No step uses an OS block for a platform outside the test's Platforms.
 - Files and configuration the tester writes by hand use mdbook-source blocks.
 - A step that needs elevated rights says so in a `[!IMPORTANT]` callout above
@@ -348,33 +415,130 @@ mdbook-steps `SKILL.md`.
 
 Cleanup restores everything Setup recorded, in the reverse order it was
 changed, and ends with a way for the tester to confirm the machine is back as
-it was, such as comparing against what Setup recorded. When Setup recorded
-nothing, Cleanup is one sentence saying there is nothing to restore, with no
-steps.
+it was, such as comparing against what Setup recorded.
 
 Cleanup is numbered steps, `### C1.`, `### C2.` and so on, following the
 mdbook-steps `SKILL.md`, which draws them as the same cards as Setup and
 Procedure steps. Each Cleanup step follows the same rules as a Setup step.
 
-Cleanup can be run after a failed or abandoned test, not only after a pass,
-and never destroys anything it cannot prove the test created. For example, it
-deletes a file the test wrote only when Setup's backup of the original is there
-to put back, or when Setup recorded that there was no original.
+- When Setup recorded nothing, Cleanup still has one step, so it is drawn and
+  read like every other: `### C1. Nothing to restore`, saying that the test
+  changed nothing. It has no command.
+- Cleanup can be run after a failed or abandoned test, not only after a pass,
+  and never destroys anything it cannot prove the test created. For example,
+  it deletes a file the test wrote only when Setup's backup of the original is
+  there to put back, or when Setup recorded that there was no original.
+
+## Next
+
+Every page in the section ends with `## Next`: the section `README.md`, each
+feature and group `README.md`, and each test page, where it comes after
+Cleanup, so the tester goes on only once the machine is restored. It is how
+the tester gets from one page to the next, and it is never left out.
+
+- It holds one step, `### N1. Go on to <title>`, following the mdbook-steps
+  `SKILL.md`, where `<title>` is the `#` title of the next page. Below the
+  heading, one line links to that page, with its title as the link text, and
+  says what it is: the first feature, the first test in this feature, the next
+  test, the next feature.
+- The next page is the page after this one in `SUMMARY.md`: from the section
+  `README.md`, the first feature's `README.md`; from a feature or group
+  `README.md`, its first test or group; from a test, the next test or group in
+  its directory, or, after the last one, the page after its directory.
+- The last page in that order has `### N1. Finish` instead, saying that it is
+  the last test and linking back to the section `README.md`.
+- A test that applies to fewer of the section's platforms has its Next like
+  every other, and its Platforms section sends testers on the other platforms
+  straight to it.
+- Whenever a page is added, removed, renamed or moved in `SUMMARY.md`, the
+  Next of the page before it changes too, and so does the moved page's own, so
+  that following Next from the section `README.md` still visits every page
+  once, in `SUMMARY.md` order.
 
 ## Expected results
 
 Claude writes test pages from the project's code and documentation and never
 runs them, so expected output it writes is reconstructed rather than captured.
 
+Each sentence about an expected result has a fixed place, so that the tester
+always knows which block it is about, and a rewrite cannot move it onto
+another block:
+
+- A line saying which block comes next goes directly above that block, with
+  nothing between them. That is the line naming a block's platform, such as
+  "On Windows:", and the line naming which of several results a block is,
+  such as "If S1 printed `backed-up`:".
+- A sentence about what is in a block goes directly below it. That is the
+  sentence marking it reconstructed, and the sentence describing a value that
+  varies.
+
+The rules for each:
+
 - Every reconstructed `expected-result` block is followed by the sentence
   "This output is reconstructed from the source, not captured from a run."
 - When the tester reports what a run actually printed, the block is replaced
-  with that output and the sentence is removed.
+  with that output and the sentence is removed. Captured output is never
+  replaced with reconstructed output, nor marked reconstructed again.
 - A value that varies between runs or machines, such as a fingerprint, home
   directory, timestamp or process ID, is described in a sentence below the
   block rather than replaced with placeholder syntax.
+- When a step can show one of several results depending on the machine, not
+  on whether the test passes, each result has its own block, introduced by a
+  line above it naming what the tester can see that tells them which applies:
+  what an earlier step printed, or a state they can check. Every alternative
+  has its own line above it; a line is never only below its block, nor shared
+  by two blocks. Where the results also differ by platform, the line names
+  both, such as "On Windows, if S1 printed `backed-up`:".
 - An expected result is never vague. "It works" or "No errors" is not an
   expected result; name the output, file, permission or state to look for.
+
+## Links
+
+The tester reads the built book, not the Markdown, so every link must work
+there. The mdbook-base settings publish each `README.md` as `README.html`, and
+publish a link to a `README.md` as a link to that page. So:
+
+- A link to a summary page names its `README.md`, everywhere it appears: in
+  page text, a table, an Order step or a Next step. For example
+  `config-file/README.md`, `../README.md` or
+  `../../background-service/README.md`. An anchor follows the file name:
+  `../README.md#before-you-start`.
+- A link to a test page names its file, such as `start-at-login.md`.
+- A link never names a directory alone, such as `config-file/` or `../`. The
+  built book has no page there.
+- An `#anchor` is the id mdBook gives the heading: lowercase, with spaces as
+  hyphens and other punctuation dropped, such as `#before-you-start` or
+  `#s1-record-the-current-config-file`.
+
+These links work only with the mdbook-base settings
+`use-default-preprocessors = false` and `[preprocessor.links]`. Without them,
+mdBook publishes each `README.md` as `index.html` but still links to
+`README.html`, and every link to a summary page is broken. A book without
+them is set up with the mdbook-base skill first, which asks the user before
+adding them; the links are not changed to work around it.
+
+## Bringing existing pages up to these conventions
+
+When existing pages are rewritten to follow these conventions, or reorganised,
+the rewrite moves and reshapes what is there. It never loses what the tester
+needs.
+
+- Keep everything the tester uses unless a rule here says to remove it: every
+  step, command, expected result, callout, file, link and Next step, every
+  reason, such as why a step leaves out a platform, and every note that a
+  result is unverified. If a rule here seems to require removing something the
+  tester uses, ask the user rather than removing it.
+- Something these conventions have no place for goes where the tester needs
+  it, in the order they work in. When unsure where, ask the user.
+- Move each sentence with the block or step it belongs to, keeping its place
+  above or below the block as [Expected results](#expected-results) says.
+  When blocks are reordered or rewritten, check each line above a block still
+  names that block.
+- Keep output the tester captured exactly as they reported it.
+- Before reporting the rewrite done, compare each page with its version before
+  the change, such as with `git diff`, and account for every line removed:
+  each was either removed by a rule here, moved to where it now is, or removed
+  with the user's agreement.
 
 ## Running tests
 
@@ -386,6 +550,10 @@ commands change the machine's state, and the tester runs them by hand.
 - Write to the tester in the second person, in plain words.
 - Name exact commands, paths, settings and output. Never "check the config";
   say which file and which line.
+- In prose, every command, option, path, key and piece of output is in inline
+  code. Outside code, the book's smart punctuation turns `--` into a dash and
+  straight quotes into curly ones, so the tester would read, and copy,
+  something different.
 - Do not explain how the project implements a behaviour. A test page says what
   to do and what to see.
 - Every command, option, path and output comes from the project's code or
@@ -402,12 +570,13 @@ pages under `src/manual-testing/`:
 
 - Every test page has all of its sections, even though `authoring.md` says not
   to add sections to fill a template. They are never empty filler here: a
-  Setup or Cleanup with nothing to do says why.
+  Setup or Cleanup with nothing to do says why in its one step.
 - Commands are mdbook-os-shells blocks, including `shell-all`, never
   `runbook-command` blocks. They carry no execution context: their OS header
   already says where they run, which is the tester's own machine.
-- A test page does not end with a `Continue` step. Tests are not chained
-  chapters; the `README.md` of their directory gives their order.
+- Every page ends with the `## Next` section described in [Next](#next), in
+  place of the `Continue` step of `authoring.md`. Do not add a `Continue` step
+  as well.
 - Commands are kept as simple as the check needs, because the expected result
   below each one is the pass condition. The `PASS:` and `FAIL:` result lines of
   `authoring.md` are not required, but a command that wraps several steps in a

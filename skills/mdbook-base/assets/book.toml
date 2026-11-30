@@ -9,6 +9,13 @@ build-dir = "book"
 # A SUMMARY.md entry with no matching file fails the build instead of
 # silently creating an empty page.
 create-missing = false
+# mdBook's index preprocessor publishes each README.md as index.html, but
+# leaves a link to a README.md pointing at README.html, which then does not
+# exist. Turning the default preprocessors off, and the links preprocessor
+# back on below, publishes README.md as README.html, so the link works.
+use-default-preprocessors = false
+
+[preprocessor.links]
 
 [output.html]
 smart-punctuation = true

@@ -16,6 +16,7 @@ or "give `docs/mdbook` the base settings".
 | Setting | Effect |
 | --- | --- |
 | `[build] create-missing = false` | A `SUMMARY.md` entry with no file fails the build, instead of creating an empty page. |
+| `[build] use-default-preprocessors = false` and `[preprocessor.links]` | Each `README.md` is published as `README.html`, so a link to a `README.md` works in the built book. |
 | `admonitions = true` | `> [!NOTE]`, `> [!WARNING]` and the other callouts render as boxes. |
 | `smart-punctuation = true` | Straight quotes and dashes in prose become typographic ones. Code is untouched. |
 | `definition-lists = true` | Definition lists render. |
@@ -39,6 +40,13 @@ build-dir = "book"
 # A SUMMARY.md entry with no matching file fails the build instead of
 # silently creating an empty page.
 create-missing = false
+# mdBook's index preprocessor publishes each README.md as index.html, but
+# leaves a link to a README.md pointing at README.html, which then does not
+# exist. Turning the default preprocessors off, and the links preprocessor
+# back on below, publishes README.md as README.html, so the link works.
+use-default-preprocessors = false
+
+[preprocessor.links]
 
 [output.html]
 smart-punctuation = true
@@ -75,6 +83,21 @@ its `src`, without asking.
 In both cases it copies `layout.css` into the book's `assets/` directory, runs
 `mdbook build`, and proposes ignoring the build output, `book/`, in
 `.gitignore`.
+
+## Links To A README.md
+
+mdBook's default index preprocessor publishes each `README.md` as
+`index.html`, but leaves every link to a `README.md` pointing at
+`README.html`, which does not exist. The base settings turn the default
+preprocessors off, and the links preprocessor, which handles `{{#include}}`,
+back on, so each `README.md` is published as `README.html` and every link to
+one works: in the built book, on GitHub, and opened straight from disk.
+
+The cost is that a summary page's address ends in `README.html`, such as
+`manual-testing/config-file/README.html`, instead of the directory,
+`manual-testing/config-file/`. A link to the directory no longer opens it.
+Before adding the setting to an existing book, Claude Code tells you this and
+lists the book's links to a directory, and adds it only once you agree.
 
 ## The Layout
 

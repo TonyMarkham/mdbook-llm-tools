@@ -1,6 +1,6 @@
 ---
 name: mdbook-manual-tests
-description: Set up, write and edit a Manual Testing section in an mdBook — src/manual-testing/ with a summary README.md, one directory per feature with its own summary README.md and any sub-directories grouping its tests, and one page per test with Purpose, Platforms, Prerequisites, Setup, Procedure and Cleanup, each test written once, with every command in an OS shell block: shell-all when it is the same on Linux, macOS and Windows, one block per OS otherwise. Use when writing manual test procedures for a project, adding or changing a feature's tests, or editing any page under a book's src/manual-testing/ directory.
+description: Set up, write and edit a Manual Testing section in an mdBook — src/manual-testing/ with a summary README.md, one directory per feature with its own summary README.md and any sub-directories grouping its tests, and one page per test with Purpose, Platforms, Prerequisites, Setup, Procedure, Cleanup and Next, every page ordered as the tester works and ending in a Next step to the page after it, each test written once, with every command in an OS shell block: shell-all when it is the same on Linux, macOS and Windows, one block per OS otherwise. Use when writing manual test procedures for a project, adding or changing a feature's tests, or editing any page under a book's src/manual-testing/ directory.
 hooks:
   Stop:
     - hooks:
@@ -32,8 +32,9 @@ pages in a book's `src/manual-testing/` directory changed since it last asked.
 
 The book itself comes from the mdbook-base skill, which creates it or brings
 an existing one up to the base settings. They include keeping page headings,
-such as every test's Setup and numbered steps, out of the sidebar, and folding
-the nested feature sections.
+such as every test's Setup and numbered steps, out of the sidebar, folding
+the nested feature sections, and publishing each `README.md` so that the
+pages' links to the summaries work in the built book.
 
 A test page uses blocks from four other skills. Set up each one in the book
 that does not have it yet, following its own `SKILL.md`:
@@ -64,7 +65,9 @@ the user agrees.
 
 1. Create the book, or set up an existing one, with the mdbook-base skill,
    following its `SKILL.md`. For an existing book, it shows the user which
-   base settings are missing before adding them; add none they decline.
+   base settings are missing before adding them; add none they decline. If
+   the user declines `use-default-preprocessors = false`, tell them that every
+   link to a summary page will be broken in the built book.
 2. Set up mdbook-steps, mdbook-os-shells, mdbook-expected and mdbook-source in
    the book, skipping any it already has.
 3. Agree with the user on the platforms the project is tested on: Linux, macOS,
@@ -88,8 +91,14 @@ the user agrees.
 3. Keep the summaries in step with the tests: a new, renamed, reordered or
    removed test or group changes the `README.md` of its directory, and a new,
    renamed, reordered or removed feature changes the section `README.md`. Both
-   change `src/SUMMARY.md`.
-4. Run `mdbook build <book>`. It must exit 0. In a runbook book, also run
+   change `src/SUMMARY.md` and the Next steps of the pages before and after
+   the change, so that following Next from the section `README.md` still
+   visits every page in `SUMMARY.md` order.
+4. When rewriting or reorganising pages that already exist, follow "Bringing
+   existing pages up to these conventions" in `reference/conventions.md`:
+   keep everything the tester uses, and before finishing, diff each page
+   against its old version and account for every line it lost.
+5. Run `mdbook build <book>`. It must exit 0. In a runbook book, also run
    `.claude/skills/mdbook-runbooks/bin/runbook check --book <book>`, which must
    exit 0 too.
 
@@ -158,4 +167,5 @@ review since, run the checker yourself before reporting the change as done.
 Rerun `install.sh` or `install.ps1` to update the skill, the checker agent and
 the hook binary. Pages in a book are not copies of anything, so they need no
 update; if `reference/conventions.md` changes, the checker reports pages that
-no longer follow it the next time they change.
+no longer follow it the next time they change. If the mdbook-base settings
+change, set the book up again with that skill.

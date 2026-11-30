@@ -6,7 +6,7 @@ Claude Code tooling for bringing good mdBook practices to other repositories.
 
 | Skill | What it gives a book |
 | --- | --- |
-| `mdbook-base` | A new book, or an existing one brought up to the base settings: a missing page fails the build, page headings stay out of the sidebar, sidebar sections fold, and a wide layout. |
+| `mdbook-base` | A new book, or an existing one brought up to the base settings: a missing page fails the build, links to a `README.md` work in the built book, page headings stay out of the sidebar, sidebar sections fold, and a wide layout. |
 | `mdbook-runbooks` | A runbook theme: command blocks with a coloured header naming where each command runs, authoring conventions for operational pages, and `runbook check`, which enforces them. |
 | `mdbook-os-shells` | Linux, macOS and Windows shell blocks, and an all-platforms block for a command that is the same on all three, each with its OS icons, colours and a copy button. |
 | `mdbook-steps` | Each numbered step, in any section, drawn as its own card. |

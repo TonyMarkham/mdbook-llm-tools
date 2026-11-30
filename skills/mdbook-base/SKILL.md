@@ -1,6 +1,6 @@
 ---
 name: mdbook-base
-description: Create an mdBook, or bring an existing one up to the base settings every book here uses — create-missing = false, admonitions, smart punctuation, no section numbers, page headings kept out of the sidebar, folding sidebar sections, the print page, and a wide layout from assets/layout.css. Use when creating a new mdBook, when another mdbook skill needs a book set up first, or when changing a book's general book.toml settings or page width.
+description: Create an mdBook, or bring an existing one up to the base settings every book here uses — create-missing = false, links to a README.md that work in the built book, admonitions, smart punctuation, no section numbers, page headings kept out of the sidebar, folding sidebar sections, the print page, and a wide layout from assets/layout.css. Use when creating a new mdBook, when another mdbook skill needs a book set up first, or when changing a book's general book.toml settings or page width.
 ---
 
 # mdBook base
@@ -21,6 +21,7 @@ Files in this skill, relative to this `SKILL.md`:
 | Setting | Effect |
 | --- | --- |
 | `[build] create-missing = false` | A `SUMMARY.md` entry with no file fails the build, instead of creating an empty page. |
+| `[build] use-default-preprocessors = false` and `[preprocessor.links]` | Each `README.md` is published as `README.html`, so a link to a `README.md` works in the built book. mdBook's default index preprocessor publishes it as `index.html` instead, but leaves links to it pointing at `README.html`, which then does not exist. `[preprocessor.links]` turns `{{#include}}` and the other link helpers back on. |
 | `admonitions = true` | `> [!NOTE]`, `> [!WARNING]` and the other callouts render as boxes. |
 | `smart-punctuation = true` | Straight quotes and dashes in prose become typographic ones. Code is untouched. |
 | `definition-lists = true` | Definition lists render. |
@@ -53,9 +54,21 @@ anything.
 2. Never change a value the book already sets, such as its `src` or
    `build-dir`, without asking: tell the user which values differ from the
    base and what the base value would do.
-3. Show the user the diff before writing it.
-4. Copy `assets/layout.css` into the book's `assets/` directory.
-5. Run `mdbook build <book>`. It must exit 0.
+3. Before adding `use-default-preprocessors = false`, tell the user that it
+   changes where each `README.md` is published, from `<dir>/index.html` to
+   `<dir>/README.html`. The book's links to a `README.md` start working, but
+   a link to a directory, such as `<dir>/`, stops working, whether it is in
+   the book or a bookmark or a page elsewhere. Grep the book's `src/` for
+   links ending in `/` or `/#<anchor>`, and list them for the user. Add the
+   setting only once the user agrees, and change those links to the
+   `README.md` they open.
+4. A `[preprocessor.index]` section turns the index preprocessor back on, and
+   the links to a `README.md` break again. If the book has one, tell the user,
+   and remove it only once they agree. Keep every other preprocessor the book
+   has.
+5. Show the user the diff before writing it.
+6. Copy `assets/layout.css` into the book's `assets/` directory.
+7. Run `mdbook build <book>`. It must exit 0.
 
 If the book uses the mdbook-runbooks theme and was set up before this skill
 existed, its old `runbook.css` set the layout itself. Updating `runbook.css`
@@ -79,3 +92,7 @@ lose the change.
 
 `layout.css` in a book is a copy. When this skill's version changes, copy it
 over again and rebuild. Never edit the copy in a book.
+
+When `assets/book.toml` gains a setting, follow
+[Set up an existing book](#set-up-an-existing-book) again: it adds only the
+settings the book is missing.
