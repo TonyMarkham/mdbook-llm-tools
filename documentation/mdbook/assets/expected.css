@@ -3,9 +3,10 @@
  *
  * expected.js wraps every `expected-result` code block and every `[!EXPECTED]`
  * blockquote in a container with a coloured header: collapse chevron, tick
- * icon and label. A code block that also carries the `__reconstructed__` class
- * gets a note at the end of its header and a red outline. Override any --expected-* property in
- * a book's own stylesheet to change the colours or the corner radius.
+ * icon and label. A code block that also carries the `__reconstructed__`
+ * class gets a note at the end of its header and a red dashed border that
+ * marches around the box. Override any --expected-* property in a book's own
+ * stylesheet to change the colours or the corner radius.
  */
 
 :root {
@@ -29,12 +30,48 @@
   color: inherit;
 }
 
-/* A red outline around the whole box, header and body, so reconstructed
-   output stands out from captured output. The radius makes the outline
-   follow the box's rounded corners. */
+/* A reconstructed box: a red dashed border marches around the whole box,
+   header and body, until a tester replaces the output with what a run
+   printed. expected.js draws the border as an SVG and reads this radius to
+   round its corners. */
 .expected-container--reconstructed {
+  position: relative;
   border-radius: var(--expected-radius);
-  outline: 3px solid var(--expected-reconstructed-outline);
+}
+
+/* 2px outside the box on every side; ANTS_OUTSET in expected.js must match.
+   The stroke is centred on the rectangle's edge, so half of it falls outside
+   the SVG, which overflow: visible keeps showing. */
+.expected-ants {
+  position: absolute;
+  inset: -2px;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.expected-ants rect {
+  fill: none;
+  stroke: var(--expected-reconstructed-outline);
+  stroke-width: 3;
+  stroke-dasharray: 8 6;
+  animation: expected-ants-march 0.7s linear infinite;
+}
+
+/* One dash and one gap, so the loop has no visible jump. */
+@keyframes expected-ants-march {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+
+/* The border stays dashed but stops moving for readers who ask for less
+   motion. */
+@media (prefers-reduced-motion: reduce) {
+  .expected-ants rect {
+    animation: none;
+  }
 }
 
 .expected-header {
@@ -189,5 +226,9 @@
   .expected-container pre[hidden],
   .expected-content[hidden] {
     display: block !important;
+  }
+
+  .expected-ants rect {
+    animation: none;
   }
 }

@@ -63,7 +63,13 @@ on every line, including blank ones:
 > The service reports `active` and listens only on `127.0.0.1:19090`.
 ```
 
-- Put the expected result directly below the command or action it belongs to.
+- Put the expected result below the command or action it belongs to, with
+  nothing between them but the admonitions that qualify the result.
+- Any prose that qualifies a result goes before its block, in an admonition,
+  never after it. A reader reads past a block only once they have compared
+  it. Use `[!NOTE]` for a value that varies between runs or for illustrative
+  output, and `[!WARNING]` for what to do when the result differs or the step
+  fails.
 - Prefer output captured from a real run. When the output was worked out from
   the source instead, add the `__reconstructed__` class after `expected-result`:
 
@@ -73,13 +79,18 @@ on every line, including blank ones:
   ```
   ````
 
-  The box then has a red outline, and its header says "Reconstructed from the
-  source, not captured from a run", so no sentence below the block is needed.
-  When output captured from a real run replaces it, remove the class.
+  The box then has a red dashed border that marches around it, and its header
+  says "Reconstructed from the source, not captured from a run", so no prose
+  needs to say so. The moving border asks whoever runs the
+  step to capture the real output: replace the block's contents with exactly
+  what the run printed, and remove the class in the same edit. Never remove
+  the class alone, which would leave reconstructed output looking captured.
+  The border stops moving for readers who ask for reduced motion, and when
+  printed.
 - Mark illustrative output, such as an example that is not what this command
-  prints, as such in a sentence below the block.
+  prints, as such in a `[!NOTE]` before the block.
 - When a value varies between runs, such as a UUID, a timestamp or a path, say
-  so in a sentence below the block rather than inventing placeholder syntax.
+  so in a `[!NOTE]` before the block rather than inventing placeholder syntax.
 - Use `text` as the language unless the output really is in a language worth
   highlighting, such as `json`.
 - Only results go in these blocks. Commands and configuration go in their own
@@ -93,10 +104,10 @@ page you change in the built book before reporting it done.
 
 The box is set by CSS properties in `expected.css`: `--expected-header` and
 `--expected-header-text` for the header, `--expected-background` and
-`--expected-text` for the body, `--expected-border` for the outline,
+`--expected-text` for the body, `--expected-border` for the border,
 `--expected-hover` for the chevron on hover, `--expected-reconstructed-outline`
-for the outline of a reconstructed box, and `--expected-radius` for the corner
-radius. To change them for one book, override those properties in the
+for the marching border of a reconstructed box, and `--expected-radius` for
+the corner radius. To change them for one book, override those properties in the
 book's own stylesheet rather than editing `expected.css`, so a later update of
 the skill's files does not lose the change. Keep the header text and body text
 dark enough to read against their backgrounds.

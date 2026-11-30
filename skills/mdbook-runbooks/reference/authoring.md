@@ -109,20 +109,21 @@ Action
 ```
 
 Prefer output captured from a real run. When a value varies between runs (a
-UUID, a timestamp, a fingerprint), say so in a sentence below the block rather
-than inventing placeholder syntax.
+UUID, a timestamp, a fingerprint), say so in a `[!NOTE]` before the block
+rather than inventing placeholder syntax.
 
 When the output was worked out from the source rather than captured from a
 run, add the `__reconstructed__` class after `expected-result`. The box then
-has a red outline and a header note saying so. Remove the class when output
-captured from a real run replaces it.
+has a red marching dashed border and a header note saying so. Whoever runs the
+step replaces the block's contents with exactly what the run printed and
+removes the class in the same edit, never the class alone.
 
 ```text expected-result __reconstructed__
 Action
 ```
 
 Mark illustrative output, such as an example that is not what the command
-prints, in a sentence below the block.
+prints, in a `[!NOTE]` before the block.
 
 When the expected result is a description rather than literal output, use the
 `[!EXPECTED]` callout:
@@ -226,17 +227,23 @@ line, including blank lines and list items:
 
 Placement decides whether an admonition is read in time to matter.
 
+- **Any prose that qualifies a command or a result goes before its block, in
+  an admonition, never after it.** The reader reads past a block only once
+  they have run or compared it, so an admonition below the block is read
+  after the moment it was meant to inform.
 - **Anything that changes whether the reader presses enter goes above the
-  command block**: prompts for input, destructive or irreversible actions, and
-  steps most readers should skip. An admonition below the block is read after
-  the decision it was meant to inform.
-- **Anything that interprets what just happened goes below**: what the output
-  means, what to do if a value differs, recovery after a failure.
+  command block**: prompts for input, destructive or irreversible actions,
+  commands that need administrator or root rights, and steps most readers
+  should skip. Use `CAUTION` for administrator or root rights.
+- **Anything that interprets the result goes above the result**: what the
+  output means and when a value differs in a `NOTE`, and what to do when it
+  differs or the step fails in a `WARNING`.
 - **A step most readers should skip opens with a `CAUTION`** as the first thing
   under its heading, saying plainly to stop and read, with the test for whether
   the step applies.
 - **Never put reassurance directly above a command block.** Next to the copy
-  button, "this is safe" reads as permission. Gate first, reassure afterwards.
+  button, "this is safe" reads as permission. Gate first: any reassurance goes
+  inside the gating admonition, after the condition that gates the command.
 
 ## Links and navigation
 

@@ -102,8 +102,17 @@ the user agrees.
    `.claude/skills/mdbook-runbooks/bin/runbook check --book <book>`, which must
    exit 0 too.
 
-When the user reports what a step actually printed, replace the reconstructed
-expected result with it and remove the `__reconstructed__` class from its block.
+When the user reports what a step actually printed, and the step did what it
+should, replace the reconstructed expected result with it and remove the
+`__reconstructed__` class from its block, in the same edit. When the output
+shows the step failed, do not capture it: tell the user, and leave the block
+as it is.
+
+Testers may also capture output by editing pages themselves, as
+`reference/conventions.md` describes. When the user says they did, or a page
+changed in a way you did not make, ask which blocks they captured, and pass
+those to the checker as captured output. Never put the class back on a block
+the user captured.
 
 ## Review
 
@@ -118,8 +127,9 @@ have changed since their last review, and names them. Then:
 1. Run the `mdbook-manual-tests-checker` agent, passing it the book, the
    changed files the hook named, and every fact on those pages that came from
    the user rather than the code, such as a path they gave or output they
-   captured. The checker cannot see this conversation, and would otherwise
-   list those facts as untraced.
+   captured, whether they reported it or edited it into a page themselves.
+   The checker cannot see this conversation, and would otherwise list those
+   facts as untraced.
 2. Weigh each problem it reports against `reference/conventions.md` and the
    code. A checker can be wrong: fix the real problems, and do not act on any
    that are not. Minutiae are not real problems, even when the checker

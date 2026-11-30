@@ -61,6 +61,12 @@ instead. It must also behave the same, and print the same, in bash, zsh and
 PowerShell, which a glob, a quote or a `$variable` often does not. When a step
 applies to only two of the three, give their two blocks.
 
+Any prose that qualifies a command goes before its block, in an admonition,
+never after it: nobody reads past a block until they have run it. Use
+`[!CAUTION]` when the command needs administrator or root rights, or is
+destructive or hard to undo; `[!WARNING]` for what to do when it fails; and
+`[!NOTE]` for anything else to know before running it.
+
 A block with an unknown shell class, such as `shell-mac`, or with more than one
 renders with a red header naming the problem.
 

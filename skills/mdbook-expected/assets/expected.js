@@ -18,8 +18,9 @@
  *
  * A code block that also carries the `__reconstructed__` class holds output
  * worked out from the source rather than captured from a run, as in
- * ```text expected-result __reconstructed__. Its header says so, so the
- * reader knows the output may not match a real run exactly.
+ * ```text expected-result __reconstructed__. Its header says so, and a red
+ * dashed border marches around it, until a tester replaces the output with
+ * what a run printed and removes the class.
  *
  * Wrapped in a function so nothing leaks into the page's global scope.
  */
@@ -30,6 +31,9 @@
   const RECONSTRUCTED_CLASS = "__reconstructed__";
   const RECONSTRUCTED_NOTE = "Reconstructed from the source, not captured from a run";
   const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
+  // How far the marching border sits outside the box, in pixels. Must match
+  // the inset of `.expected-ants` in expected.css.
+  const ANTS_OUTSET = 2;
 
   let blockCount = 0;
 
@@ -122,6 +126,29 @@
     return header;
   }
 
+  // The marching border of a reconstructed box: a dashed, rounded rectangle
+  // just outside the box, whose dashes expected.css animates. An SVG rather
+  // than a CSS border, because only an SVG stroke can be dashed, animated and
+  // follow the box's rounded corners. Sized in percentages, so it follows the
+  // box as it collapses, expands or wraps.
+  function createAnts(container) {
+    const svg = document.createElementNS(SVG_NAMESPACE, "svg");
+    svg.setAttribute("class", "expected-ants");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+
+    const rect = document.createElementNS(SVG_NAMESPACE, "rect");
+    rect.setAttribute("width", "100%");
+    rect.setAttribute("height", "100%");
+
+    const style = getComputedStyle(container);
+    const radius = parseFloat(style.borderTopLeftRadius) || 0;
+    rect.setAttribute("rx", String(radius + ANTS_OUTSET));
+
+    svg.append(rect);
+    return svg;
+  }
+
   function initializeCodeBlocks() {
     for (const code of document.querySelectorAll(`pre > code.${CODE_CLASS}`)) {
       const pre = code.parentElement;
@@ -140,6 +167,12 @@
 
       pre.before(container);
       container.append(createHeader(pre, container, reconstructed), pre);
+
+      // Added once the container is in the page, so its corner radius can be
+      // read.
+      if (reconstructed) {
+        container.append(createAnts(container));
+      }
     }
   }
 

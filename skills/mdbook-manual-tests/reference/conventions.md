@@ -34,6 +34,9 @@ that order, and every rule below that orders things follows from it:
   Next.
 - Within a step, what changes whether the tester runs a command goes above
   it, and what they should see goes below it.
+- Any prose that qualifies a command or a result goes before its block, in an
+  admonition, never after it. The tester reads past a block only once they
+  have run or compared it.
 
 ## Layout
 
@@ -155,8 +158,8 @@ Linux, macOS and Windows.
 ## Before You Start
 
 What every test needs: machines or virtual machines, accounts, privileges, how
-to install the build under test, and the warning that the tests change the
-machine's state.
+to install the build under test, the warning that the tests change the
+machine's state, and what to do with an expected result whose border marches.
 
 ## Features
 
@@ -188,6 +191,13 @@ Start with [Config File](config-file/README.md), the first feature.
   under test installed, and the warning that the tests change the machine. It
   comes before Features and Order, because the tester does it before any test.
   It follows the rules in [Prerequisites sections](#prerequisites-sections).
+- Before You Start tells the tester what an expected result with a red
+  marching border means and what to do with it, as
+  [Expected results](#expected-results) says: when the step did what it
+  should, replace the output with exactly what the run printed and remove
+  `__reconstructed__` from the block's fence in the same edit, or report the
+  output to Claude; when the step failed, report the failure and leave the
+  block as it is.
 - The Features table lists every feature directory, in test order, each
   linking to its `README.md`.
 - Its Platforms column says `All` when every test in the feature applies to
@@ -378,8 +388,7 @@ steps. The `S` keeps them apart from Procedure and Cleanup steps, so "S2",
 "step 2" and "C2" are never confused. Each Setup step follows the same rules
 as a Procedure step below: one action, its commands and results following
 [Platforms](#platforms) and [Expected results](#expected-results), an expected
-result for what it shows, and its `[!IMPORTANT]` or `[!CAUTION]` callout above
-its command.
+result for what it shows, and its `[!CAUTION]` callout above its command.
 
 - Setup never overwrites anything it cannot restore. When it moves a file
   aside, it stops with a message if a backup from an earlier run is already
@@ -396,8 +405,9 @@ mdbook-steps `SKILL.md`.
 
 - Each step does one action and shows what to look for.
 - Every step whose action produces something the tester can observe has an
-  expected result directly below the command or action it belongs to, with
-  nothing between them but the line introducing the result, using the
+  expected result below the command or action it belongs to, with nothing
+  between them but the admonitions qualifying the result and the line
+  introducing it, using the
   mdbook-expected blocks: an `expected-result` code block for literal output,
   and an `[!EXPECTED]` callout for a result described in prose.
 - Commands, expected results and files follow the rules in
@@ -406,8 +416,11 @@ mdbook-steps `SKILL.md`.
   nothing to do here, because…".
 - No step uses an OS block for a platform outside the test's Platforms.
 - Files and configuration the tester writes by hand use mdbook-source blocks.
-- A step that needs elevated rights says so in a `[!IMPORTANT]` callout above
+- A step that needs elevated rights says so in a `[!CAUTION]` callout above
   its command, not after it.
+- Any other prose that qualifies a command goes in an admonition above it:
+  `[!WARNING]` for what to do when it fails, and `[!NOTE]` for anything else
+  to know before running it.
 - A step that is destructive or hard to undo opens with a `[!CAUTION]` callout
   above its command, saying what it changes and that Cleanup restores it.
 
@@ -468,8 +481,10 @@ another block:
   nothing between them. That is the line naming a block's platform, such as
   "On Windows:", and the line naming which of several results a block is,
   such as "If S1 printed `backed-up`:".
-- A sentence about what is in a block goes directly below it. That is the
-  sentence describing a value that varies.
+- Any other prose about a block goes in an admonition above that line, never
+  after the block: `[!NOTE]` for a value that varies or for illustrative
+  output, and `[!WARNING]` for what to do when the result differs or the step
+  fails. The tester reads past a block only once they have compared it.
 
 Whether a block is reconstructed is marked on the block itself, so it cannot
 end up on another block.
@@ -479,16 +494,25 @@ The rules for each:
 - Every reconstructed `expected-result` block carries the `__reconstructed__`
   class after `expected-result`, as in
   ```` ```text expected-result __reconstructed__ ````. The mdbook-expected skill
-  draws it with a red outline and a header saying it is reconstructed from
-  the source, not captured from a run, so no sentence below it says so.
-- When the tester reports what a run actually printed, the block is replaced
-  with that output and the class is removed. Captured output is never
-  replaced with reconstructed output, nor given the class again.
+  draws it with a red dashed border that marches around it and a header
+  saying it is reconstructed from the source, not captured from a run, so no
+  prose says so.
+- Capturing the real output is part of testing. When a tester runs a step
+  whose expected result has the marching border, and the step did what it
+  should, they replace the block's contents with exactly what the run printed
+  and remove the class, in the same edit. They may make the edit themselves
+  or report the output to Claude, who makes it.
+- The class is never removed alone: that leaves reconstructed output looking
+  captured.
+- Output from a run where the step failed is never captured. The tester
+  reports the failure instead, and the block keeps its class.
+- Captured output is never replaced with reconstructed output, nor given the
+  class again.
 - A block on an existing page that is followed by the sentence "This output is
   reconstructed from the source, not captured from a run." is given the
   `__reconstructed__` class, and the sentence is removed.
 - A value that varies between runs or machines, such as a fingerprint, home
-  directory, timestamp or process ID, is described in a sentence below the
+  directory, timestamp or process ID, is described in a `[!NOTE]` above the
   block rather than replaced with placeholder syntax.
 - When a step can show one of several results depending on the machine, not
   on whether the test passes, each result has its own block, introduced by a
@@ -538,8 +562,9 @@ needs.
   tester uses, ask the user rather than removing it.
 - Something these conventions have no place for goes where the tester needs
   it, in the order they work in. When unsure where, ask the user.
-- Move each sentence with the block or step it belongs to, keeping its place
-  above or below the block as [Expected results](#expected-results) says.
+- Move each sentence with the block or step it belongs to, in the place
+  [Expected results](#expected-results) gives it. A sentence that qualifies a
+  block from below it moves into an admonition above it.
   When blocks are reordered or rewritten, check each line above a block still
   names that block.
 - Keep output the tester captured exactly as they reported it.

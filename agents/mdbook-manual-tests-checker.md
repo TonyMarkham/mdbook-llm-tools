@@ -100,6 +100,8 @@ or the facts you were given say the user agreed. In particular, report:
 - a step, command, expected result, callout, file or link that is gone;
 - captured output that was replaced, or given the `__reconstructed__` class
   again;
+- a `__reconstructed__` class removed from a block whose output did not
+  change, which leaves reconstructed output looking captured;
 - a reason that is gone, such as why a step leaves out a platform, or a note
   that a result is unverified;
 - a line that now sits above a different block, or in a different step, from
@@ -125,13 +127,18 @@ Review every changed file, and also everything a change can break:
   order `conventions.md` gives them, a table or step that links to the tests
   above Before You Start or Shared Prerequisites, a callout below the command
   it is about, an expected result above its command, or Next before Cleanup.
+  Report any prose that qualifies a command or result placed after its block,
+  such as a sentence below an expected result saying a value varies: it
+  belongs in an admonition before the block.
 - **Each changed summary README.md**: its sections, in the order
   `conventions.md` gives (for the section `README.md`, Purpose, Platforms,
   Before You Start, Features, Order and Next; for a feature or group, Purpose,
   Shared Prerequisites when there are any, Tests, Order and Next); its table;
   its Order section as numbered `### 1.` steps in the same order as the table;
   any command in a prerequisites section as a `### P1.` step; its Next step;
-  and that it summarises testing rather than describing the feature.
+  that it summarises testing rather than describing the feature; and, in the
+  section `README.md`, that Before You Start tells the tester what to do with
+  an expected result whose border marches, as `conventions.md` says.
 - **Each changed test page**, section by section, against the test page rules:
   Purpose names one behaviour; Platforms is `All.` or names platforms with a
   real reason and sends testers on the other platforms to Next; Prerequisites
@@ -140,8 +147,8 @@ Review every changed file, and also everything a change can break:
   `### S1.` step saying why there is nothing to record; every Setup, Procedure
   and Cleanup step's observable result has an expected result directly below
   it; OS blocks match the page's Platforms, and any step that leaves out one
-  of them says why; elevated or destructive steps have their callout above the
-  command; Cleanup restores everything Setup recorded as `### C1.` steps, or
+  of them says why; elevated or destructive steps have their `[!CAUTION]`
+  callout above the command; Cleanup restores everything Setup recorded as `### C1.` steps, or
   has one `### C1.` step saying there is nothing to restore, can run after a
   failed test, and ends with a way to confirm the machine is back as it was;
   and the page ends with its `## Next` step, after Cleanup.
@@ -166,7 +173,11 @@ Review every changed file, and also everything a change can break:
   `expected-result` block that lacks the `__reconstructed__` class when nothing
   you were given says it was captured, including one still followed by the
   old sentence "This output is reconstructed from the source, not captured
-  from a run." instead. Where a step has several
+  from a run." instead. A tester may capture output by editing the page
+  themselves, so a block whose class the change removed while also changing
+  its output is not a problem: list it under "Needs confirmation", asking
+  whether that output was captured from a run where the step passed, unless
+  the facts you were given already say so. Where a step has several
   alternative results, read its command and the steps it refers to, work out
   which result each condition gives, and report a line that is not directly
   above the block it names, a line above a block it does not describe, and an
@@ -260,6 +271,8 @@ when it matters to the tester, their machine or the book:
 - anything the tester needs that a change removed, such as a Next step;
 - a page whose parts come in a different order from the one the tester works
   in, so it sends them on before what they must do first;
+- prose that qualifies a command or result placed after its block, where the
+  tester reads it only once it is too late;
 - a section without the steps `conventions.md` gives it, such as a Setup,
   Cleanup or Next with no step card, so the page is not drawn and read like
   the others;

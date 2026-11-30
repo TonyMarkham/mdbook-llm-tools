@@ -150,6 +150,11 @@ Check that `book.toml` lists both files, then build.
 )
 ```
 
+> [!NOTE]
+>
+> This was captured from mdBook 0.5.4. The path in the last `INFO` line is
+> your own.
+
 ```text expected-result
  INFO Book building has started
  INFO Running the html backend
@@ -157,12 +162,14 @@ Check that `book.toml` lists both files, then build.
 PASS: built docs/mdbook with step cards.
 ```
 
-This was captured from mdBook 0.5.4. The path in the last `INFO` line is your
-own.
-
 ### 4. Check The Cards
 
 Serve the book and open it in your browser.
+
+> [!NOTE]
+>
+> The server keeps running. Stop it with Ctrl+C when you have finished
+> checking the cards.
 
 ```bash shell-linux
 mdbook serve docs/mdbook --open
@@ -172,18 +179,18 @@ mdbook serve docs/mdbook --open
 mdbook serve docs/mdbook --open
 ```
 
-On every page with a `## Procedure` section, check that each numbered step is
-its own card, like the steps on this page, and that nothing after the procedure
-sits inside the last card. Stop the server with Ctrl+C when you are done.
-
-> [!IMPORTANT]
+> [!NOTE]
 >
 > If `book.toml` has `[output.html.print] enable = true`, also check the print
-> page. Open it with the printer icon in the menu bar, and close the print dialog
-> it opens.
+> page. Open it with the printer icon in the menu bar, and close the print
+> dialog it opens. At every chapter boundary, the next chapter's title must sit
+> outside the last card of the chapter before it.
+
+> [!EXPECTED]
 >
-> At every chapter boundary, the next chapter's title must sit outside the last
-> card of the chapter before it.
+> On every page with a `## Procedure` section, each numbered step is its own
+> card, like the steps on this page, and nothing after the procedure sits
+> inside the last card.
 
 ## Writing Steps
 

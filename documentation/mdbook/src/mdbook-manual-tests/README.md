@@ -88,8 +88,12 @@ book if it does not have them yet:
   you run them.
 - Because it does not run them, the expected output it writes is reconstructed
   from the code, and each such block is marked reconstructed, with a red
-  outline and a note in its header. When you tell it what a step really
-  printed, it replaces the block and removes that mark.
+  dashed border that marches around it and a note in its header.
+- Capturing the real output is part of testing. When a step with a marching
+  border did what it should, replace the block's contents with exactly what
+  the run printed and remove `__reconstructed__` from its fence, or tell
+  Claude the output and it does that. When the step failed, report the
+  failure and leave the block alone.
 - When the code does not settle what a step should show, it asks you rather
   than guessing.
 

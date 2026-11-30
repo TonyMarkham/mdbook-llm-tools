@@ -47,14 +47,19 @@ skill.
   command, and a result described in prose in an `[!EXPECTED]` callout. The
   [mdbook-expected](../mdbook-expected/README.md) skill draws both.
 - Prefer output captured from a real run.
-- When a value varies between runs, say so below the block.
+- When a value varies between runs, say so in a `NOTE` before the block.
 - Mark reconstructed output with the `__reconstructed__` class, as in
   `text expected-result __reconstructed__`, and illustrative output in a
-  sentence below the block.
+  `NOTE` before the block.
 
 ## Admonitions
 
+- Any prose that qualifies a command or a result goes **before** its block, in
+  an admonition, never after it.
 - Anything that affects whether the reader runs a command goes **above** it.
-- Anything that interprets the result goes **below** it.
+  A command that needs administrator or root rights gets a `CAUTION`.
+- Anything that interprets the result goes **above** the result: a `NOTE` for
+  what it means, a `WARNING` for what to do when it differs or fails.
 - A step most readers should skip opens with a `CAUTION`.
-- Never put reassurance directly above a command block.
+- Never put reassurance directly above a command block; put it inside the
+  gating admonition, after the condition.

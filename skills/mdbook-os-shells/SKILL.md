@@ -73,6 +73,11 @@ from disk shows the blocks without icons.
 - Only commands go in a shell block. Expected output goes in an
   `expected-result` block from the mdbook-expected skill, and file contents in
   a `source` block from the mdbook-source skill.
+- Any prose that qualifies a command goes before its block, in an
+  admonition, never after it. A reader reads past a block only once they have
+  run it. Use `[!CAUTION]` when the command needs administrator or root
+  rights, or is destructive or hard to undo; `[!WARNING]` for what to do when
+  it fails; and `[!NOTE]` for anything else to know before running it.
 
 A block with an unknown shell class, such as `shell-mac`, or with more than one,
 renders with a red header naming the problem. Check every page you change in the

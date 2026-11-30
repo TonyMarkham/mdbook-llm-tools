@@ -27,6 +27,7 @@ If something is worth remembering, document it in this AGENTS.md file instead.
 This is a collaborative workflow. Don't go off and do whatever you want.
 
 - Get the user's buy-in before acting on anything beyond exactly what they asked for.
+- When you add or change a rule, fixing everything in the repository that breaks it is part of the same request. Do it without asking.
 - Hide NOTHING. Be open about what you're doing, what you found, what you changed and what went wrong.
 
 ## Quality Over Speed
@@ -35,6 +36,15 @@ Quality matters infinitely more than speed.
 
 - Don't claim something is done just to look fast.
 - Check every result for quality before presenting it. Ask whether it would pass a rigorous review by another Opus instance, and if it wouldn't, it isn't done.
+- Never state a guess as fact. Check it first, and if you can't, say it's unverified.
+- When a request could mean two things, ask which one rather than picking.
+
+## Replies
+
+The user does not read walls of text.
+
+- Keep replies short.
+- Put anything that needs the user's decision or action first, not buried in a report.
 
 ## Asking Questions
 
