@@ -9,9 +9,9 @@
  * in a Setup or Teardown card opens its page in a dialog. Override any
  * --step-card-* property in a book's own stylesheet to change the look.
  *
- * The card body follows mdBook's theme variables, so the cards stay readable
- * in every mdBook theme, light or dark. The colours are the same in all of
- * them.
+ * Each card's body is a pale tint of its title bar's colour, mixed into
+ * mdBook's page background, so the cards stay readable in every mdBook theme,
+ * light or dark. The accent colours are the same in all of them.
  */
 
 :root {
@@ -22,6 +22,7 @@
   --step-card-next-accent: #3f51b5;
   --step-card-title-text: #ffffff;
   --step-card-background: var(--bg);
+  --step-card-tint: 12%;
   --step-card-edge: 10px;
   --step-card-radius: 1.2rem;
   --step-card-margin: 3.2rem;
@@ -52,7 +53,11 @@
   border: 1px solid var(--step-card-accent);
   border-left-width: var(--step-card-edge);
   border-radius: var(--step-card-radius);
-  background: var(--step-card-background);
+  background: color-mix(
+    in srgb,
+    var(--step-card-accent) var(--step-card-tint),
+    var(--step-card-background)
+  );
 }
 
 /* The title bar: the chevron, then the step heading, or "Purpose", "Setup"

@@ -8,7 +8,8 @@ description: Add, write and edit numbered steps in an mdBook — "### 1." headin
 This skill turns numbered steps into cards. Each `### 1.` step, in any section
 of a page, renders as a card with rounded corners, a wide coloured left edge
 and a 1px outline in the same colour, its heading in a title bar of that
-colour, and everything up to the next step inside it. A chevron at the left of
+colour, and everything up to the next step inside it, on a pale tint of that
+colour. A chevron at the left of
 the title bar collapses and expands the card. Every step gets the same card.
 
 Four callouts render as cards of the same kind, each in its own colour:
@@ -162,15 +163,16 @@ The cards are set by CSS properties in `steps.css`:
 | `--step-card-teardown-accent` | `#b0287a` | The same, for a Teardown card. |
 | `--step-card-next-accent` | `#3f51b5` | The same, for a Next card. |
 | `--step-card-title-text` | `#ffffff` | The title bar's text and chevron. |
-| `--step-card-background` | mdBook's `--bg` | The card body. |
+| `--step-card-background` | mdBook's `--bg` | The page background each card body's tint is mixed into. |
+| `--step-card-tint` | `12%` | How much of the card's colour is mixed into its body. |
 | `--step-card-edge` | `10px` | The width of the left edge. |
 | `--step-card-radius` | `1.2rem` | The corner radius of the cards and the dialog. |
 | `--step-card-margin` | `3.2rem` | The space above and below each card. |
 | `--step-card-padding` | `2.4rem` | The space inside each card. |
 | `--step-card-title-padding` | `1.2rem` | The space above and below the title. |
 
-The card body follows mdBook's `--bg`, so it stays readable in every mdBook
-theme. Keep the title text readable against each accent colour. To change any
+Each card's body is a pale tint of its title bar's colour, mixed into mdBook's
+`--bg`, so it stays readable in every mdBook theme. Keep the title text readable against each accent colour. To change any
 of these for one book, override the property in
 the book's own stylesheet rather than editing `steps.css`, so a later update of
 the skill's files does not lose the change.
