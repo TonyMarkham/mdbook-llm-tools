@@ -33,7 +33,10 @@ src/
         README.md             the testing summary for this group
         <test>.md
     common/
+      README.md               the table of contents of setup/ and teardown/
+      setup/README.md         the table of contents of the setup docs
       setup/<theme>.md        a setup doc, linked from any test that needs it
+      teardown/README.md      the table of contents of the teardown docs
       teardown/<theme>.md     the teardown doc that undoes it
 ```
 

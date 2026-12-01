@@ -29,9 +29,12 @@ src/
         README.md
         <test>.md
     common/
+      README.md               the table of contents of setup/ and teardown/
       setup/
+        README.md             the table of contents of the setup docs
         <theme>.md            a setup doc
       teardown/
+        README.md             the table of contents of the teardown docs
         <theme>.md            a teardown doc
 ```
 
@@ -40,14 +43,17 @@ src/
 - A feature can group its tests in sub-directories, at any depth. A group
   follows the same rules as a feature, and has its own `README.md`.
 - No test page sits directly in `manual-testing/`.
-- `common/` holds only the setup and teardown docs, and needs no `README.md`.
+- `common/` holds only the setup and teardown docs and the `README.md` of
+  `common/`, `common/setup/` and `common/teardown/`, which work as tables of
+  contents.
 - Directory and file names are lowercase words joined by hyphens, such as
   `service/disable-the-service.md`.
 
 ## SUMMARY.md
 
 `SUMMARY.md` lists the section exactly as the directories are laid out, with
-the setup and teardown docs last, under entries that have no page:
+the setup and teardown docs last, under the `README.md` of `common/`,
+`common/setup/` and `common/teardown/`:
 
 ```markdown
 - [Manual Testing](manual-testing/README.md)
@@ -56,10 +62,10 @@ the setup and teardown docs last, under entries that have no page:
   - [Service](manual-testing/service/README.md)
     - [Disable The Service](manual-testing/service/disable-the-service.md)
     - [Enable The Service](manual-testing/service/enable-the-service.md)
-  - [Common]()
-    - [Setup]()
+  - [Common](manual-testing/common/README.md)
+    - [Setup](manual-testing/common/setup/README.md)
       - [Service Setup](manual-testing/common/setup/service.md)
-    - [Teardown]()
+    - [Teardown](manual-testing/common/teardown/README.md)
       - [Service Teardown](manual-testing/common/teardown/service.md)
 ```
 
@@ -72,6 +78,10 @@ the setup and teardown docs last, under entries that have no page:
   `README.md`, from a feature or group `README.md` to its first test or group,
   and from a test to the next test, group or feature. The last test links to
   the section `README.md`, with `Manual Testing` as its text.
+- The Common pages form their own chain: `common/README.md` links to
+  `setup/README.md`, `common/setup/README.md` to `../teardown/README.md`, and
+  `common/teardown/README.md` to the section `README.md`, with
+  `Manual Testing` as its text.
 - When a page is added, removed, renamed or moved, the `[!NEXT]` of the page
   before it changes too, and so does the moved page's own.
 - The section may sit at the top level of `SUMMARY.md` or nested under another
@@ -396,6 +406,66 @@ What every test needs, and the warning that the tests change the machine.
   order. A group's row links to its `README.md`.
 - Its Platforms column says `All`, or the platforms the test applies to and, in
   a few words, why.
+
+## The Common README.md pages
+
+`common/README.md`, `common/setup/README.md` and `common/teardown/README.md`
+are tables of contents of the setup and teardown docs.
+
+`common/README.md` links the other two:
+
+````markdown
+# Common
+
+> [!PURPOSE]
+>
+> These docs prepare the machine for a test and put it back afterwards.
+
+| Docs | What they do |
+| --- | --- |
+| [Setup](setup/README.md) | Prepare the machine for a test, recording what it changes. |
+| [Teardown](teardown/README.md) | Put the machine back as the setup found it. |
+
+> [!NEXT]
+>
+> [Setup](setup/README.md)
+````
+
+`common/setup/README.md` lists the setup docs:
+
+````markdown
+# Setup
+
+> [!PURPOSE]
+>
+> These docs prepare the machine for a test, recording what it changes so the teardown can put it back.
+
+| Setup doc | What it does | Used by |
+| --- | --- | --- |
+| [Service Setup](service.md) | Records the service's state and startup type, so the teardown can put them back. | [Disable The Service](../../service/disable-the-service.md), [Enable The Service](../../service/enable-the-service.md) |
+
+> [!NEXT]
+>
+> [Teardown](../teardown/README.md)
+````
+
+`common/teardown/README.md` lists the teardown docs the same way, with
+`Teardown doc` as its first column, and ends with:
+
+```markdown
+> [!NEXT]
+>
+> [Manual Testing](../../README.md)
+```
+
+- The table of `common/setup/README.md` lists every setup doc, and the table
+  of `common/teardown/README.md` every teardown doc. A doc's link text is its
+  `#` title.
+- Used by links every test whose `[!SETUP]` or `[!TEARDOWN]` links the doc,
+  with the test's `#` title as its text.
+- Adding, renaming or removing a test, or a setup or teardown doc, updates the
+  rows of these tables that link it.
+- `[!NEXT]` follows [SUMMARY.md](#summarymd).
 
 ## Links
 

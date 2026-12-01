@@ -1,6 +1,6 @@
 ---
 name: mdbook-manual-tests
-description: Set up, write and edit a Manual Testing section in an mdBook — src/manual-testing/ with a summary README.md, one directory per feature with its own summary README.md and any sub-directories grouping its tests, shared setup and teardown docs in common/setup/ and common/teardown/, and one page per test made of a Purpose card, a Setup card linking one setup doc, numbered steps each opening with a Why callout, a Teardown card and a Next card, each test written once, with every command in an OS shell block, elevated commands wrapped in an Elevated callout, and every result written by Claude marked unverified. Use when writing manual test procedures for a project, adding or changing a feature's tests, or editing any page under a book's src/manual-testing/ directory.
+description: Set up, write and edit a Manual Testing section in an mdBook — src/manual-testing/ with a summary README.md, one directory per feature with its own summary README.md and any sub-directories grouping its tests, shared setup and teardown docs in common/setup/ and common/teardown/ with a README.md table of contents in common/, common/setup/ and common/teardown/, and one page per test made of a Purpose card, a Setup card linking one setup doc, numbered steps each opening with a Why callout, a Teardown card and a Next card, each test written once, with every command in an OS shell block, elevated commands wrapped in an Elevated callout, and every result written by Claude marked unverified. Use when writing manual test procedures for a project, adding or changing a feature's tests, or editing any page under a book's src/manual-testing/ directory.
 ---
 
 # mdBook manual testing
@@ -65,7 +65,9 @@ the user agrees.
    user agrees to the list.
 5. Create `src/manual-testing/README.md`, each feature's directory and
    `README.md`, each group's directory and `README.md`, the setup and teardown
-   docs in `common/`, and each test page, following `reference/conventions.md`.
+   docs in `common/`, the `README.md` of `common/`, `common/setup/` and
+   `common/teardown/`, and each test page, following
+   `reference/conventions.md`.
 6. Add the section to `src/SUMMARY.md`.
 7. Run `mdbook build <book>`. It must exit 0. In a runbook book, also run
    `runbook check`, following the mdbook-runbooks `SKILL.md`.
@@ -82,7 +84,10 @@ the user agrees.
    renamed, reordered or removed feature changes the section `README.md`. Both
    change `src/SUMMARY.md` and the `[!NEXT]` cards of the pages before and
    after the change, so that following Next from the section `README.md` still
-   visits every page in `SUMMARY.md` order.
+   visits every feature, group and test in `SUMMARY.md` order. A new, renamed or removed test,
+   setup doc or teardown doc also changes the rows of the
+   `common/setup/README.md` and `common/teardown/README.md` tables that link
+   it.
 4. Point each test's `[!SETUP]` and `[!TEARDOWN]` at one doc each in
    `common/`, or say that none is needed. When no doc prepares exactly what a
    test needs, write a new one; never put setup or teardown steps on a test
