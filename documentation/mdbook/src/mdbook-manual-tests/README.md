@@ -26,12 +26,15 @@ src/
   SUMMARY.md
   manual-testing/
     README.md                 the testing summary for the whole section
-    <feature>/
+    00-before-you-start/
+      README.md               the table of contents of Before You Start
+      00-before-you-start.md  what every test needs, and the steps run first
+    <nn>-<feature>/
       README.md               the testing summary for this feature
-      <test>.md               one page per test
-      <group>/                a group of related tests, at any depth
+      <nn>-<test>.md          one page per test
+      <nn>-<group>/           a group of related tests, at any depth
         README.md             the testing summary for this group
-        <test>.md
+        <nn>-<test>.md
     common/
       README.md               the table of contents of setup/ and teardown/
       setup/README.md         the table of contents of the setup docs
@@ -50,6 +53,9 @@ Every test page has the same shape:
 | `[!TEARDOWN]` | A link to one teardown doc, or a line saying no teardown is needed. |
 | `[!NEXT]` | A link to the page after it. |
 
+- Every feature, group and test is numbered in run order, in its name and its
+  title, such as `02-service/01-disable-the-service.md` titled
+  `01. Disable The Service`, so you can always see where you are.
 - Setup and teardown steps live only in the docs in `common/`, never on a test
   page. A Setup or Teardown link opens its doc in a dialog over the test page,
   when the book is served over HTTP.
