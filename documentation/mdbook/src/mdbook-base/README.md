@@ -23,7 +23,7 @@ or "give `docs/mdbook` the base settings".
 | `no-section-label = true` | No "1.2." numbers in the sidebar. |
 | `sidebar-header-nav = false` | The sidebar lists pages only, not the headings inside them. |
 | `[output.html.fold]` | Sidebar sections fold, and start folded except the one holding the current page. |
-| `[output.html.print]` | The print page, with a page break between chapters. |
+| `[output.html.print] enable = false` | No print page and no printer icon. mdBook's print page starts printing as soon as it opens. |
 | `assets/layout.css` | The wide layout described below. |
 
 The settings are in the skill's `assets/book.toml`:
@@ -62,9 +62,9 @@ sidebar-header-nav = false
 enable = true
 level = 0
 
+# No print page: opening it starts printing straight away.
 [output.html.print]
-enable = true
-page-break = true
+enable = false
 ```
 
 ## Creating Or Updating A Book

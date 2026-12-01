@@ -1,5 +1,5 @@
 #!/bin/sh
-# Installs this repository's Claude Code skills and agents into a git repository, from
+# Installs this repository's Claude Code skills into a git repository, from
 # this repository's files on GitHub. Nothing is installed outside that
 # repository.
 #
@@ -13,14 +13,11 @@
 #   mdbook-steps/           the skill
 #   mdbook-expected/        the skill
 #   mdbook-source/          the skill
-#   mdbook-manual-tests/    the skill, plus bin/manual-tests for this platform
-#   mdbook-manual-tests-clear-history/   the skill
-#
-# and into <repo>/.claude/agents/:
-#   mdbook-manual-tests-checker.md
+#   mdbook-callouts/        the skill
+#   mdbook-manual-tests/    the skill
 #
 # Each bin/ directory gets its own .gitignore, so the binaries are never
-# committed. Skill and agent files are overwritten with the versions at <ref>.
+# committed. Skill files are overwritten with the versions at <ref>.
 #
 # Options (or environment variables):
 #   --ref <git ref>   branch, tag or commit of mdbook-llm-tools to install from
@@ -36,9 +33,8 @@ set -eu
 
 REPO="TonyMarkham/mdbook-llm-tools"
 SKILLS_DIR=".claude/skills"
-AGENTS_DIR=".claude/agents"
 # Each binary, as <name>:<the skill whose bin/ directory it goes in>.
-BINARIES="runbook:mdbook-runbooks manual-tests:mdbook-manual-tests"
+BINARIES="runbook:mdbook-runbooks"
 REF="${MDBOOK_LLM_TOOLS_REF:-main}"
 TARGET_REPO="${MDBOOK_LLM_TOOLS_REPO:-.}"
 
@@ -71,15 +67,11 @@ mdbook-expected/assets/expected.js
 mdbook-source/SKILL.md
 mdbook-source/assets/source.css
 mdbook-source/assets/source.js
+mdbook-callouts/SKILL.md
+mdbook-callouts/assets/callouts.css
+mdbook-callouts/assets/callouts.js
 mdbook-manual-tests/SKILL.md
 mdbook-manual-tests/reference/conventions.md
-mdbook-manual-tests-clear-history/SKILL.md
-"
-
-# Every agent, relative to agents/ in this repository. Keep this list the same
-# as $AgentFiles in install.ps1.
-AGENT_FILES="
-mdbook-manual-tests-checker.md
 "
 
 fail() {
@@ -95,9 +87,8 @@ usage: install.sh [--ref <git ref>] [--repo <path>]
   --repo <path>     git repository to install into (default: the current one)
 
 Installs the mdbook-base, mdbook-runbooks, mdbook-os-shells, mdbook-steps,
-mdbook-expected, mdbook-source, mdbook-manual-tests and
-mdbook-manual-tests-clear-history skills into <repo>/${SKILLS_DIR}/, and the
-mdbook-manual-tests-checker agent into <repo>/${AGENTS_DIR}/.
+mdbook-expected, mdbook-source, mdbook-callouts and mdbook-manual-tests skills
+into <repo>/${SKILLS_DIR}/.
 EOF
 }
 
@@ -166,15 +157,6 @@ for file in $SKILL_FILES; do
     fail "could not download ${url}; check that '${REF}' exists and has skills/${file}."
 done
 
-for file in $AGENT_FILES; do
-  url="${BASE_URL}/agents/${file}"
-  mkdir -p "${TMP_DIR}/agents" ||
-    fail "could not create a temporary directory for ${file}."
-  printf '  downloading %s\n' "$url"
-  download "$url" "${TMP_DIR}/agents/${file}" ||
-    fail "could not download ${url}; check that '${REF}' exists and has agents/${file}."
-done
-
 mkdir -p "${TMP_DIR}/bin" ||
   fail "could not create a temporary directory for the binaries."
 for entry in $BINARIES; do
@@ -200,15 +182,6 @@ for file in $SKILL_FILES; do
     fail "could not write ${destination}."
 done
 
-# Install the agents.
-for file in $AGENT_FILES; do
-  destination="${REPO_ROOT}/${AGENTS_DIR}/${file}"
-  mkdir -p "$(dirname "$destination")" ||
-    fail "could not create $(dirname "$destination")."
-  cp "${TMP_DIR}/agents/${file}" "$destination" ||
-    fail "could not write ${destination}."
-done
-
 # Install the binaries, kept out of the repository's history.
 for entry in $BINARIES; do
   binary="${entry%%:*}"
@@ -230,5 +203,5 @@ for entry in $BINARIES; do
     fail "could not move the binary into place at ${bin_dir}/${binary}."
 done
 
-printf '%sPASS: installed mdbook-base, mdbook-runbooks, mdbook-os-shells, mdbook-steps, mdbook-expected, mdbook-source, mdbook-manual-tests and mdbook-manual-tests-clear-history to %s, and mdbook-manual-tests-checker to %s%s\n' \
-  "${C_GREEN:-}" "${REPO_ROOT}/${SKILLS_DIR}" "${REPO_ROOT}/${AGENTS_DIR}" "${C_RESET:-}"
+printf '%sPASS: installed mdbook-base, mdbook-runbooks, mdbook-os-shells, mdbook-steps, mdbook-expected, mdbook-source, mdbook-callouts and mdbook-manual-tests to %s%s\n' \
+  "${C_GREEN:-}" "${REPO_ROOT}/${SKILLS_DIR}" "${C_RESET:-}"

@@ -227,14 +227,3 @@
     font-size: 1.3rem;
   }
 }
-
-@media print {
-  .os-shell-toggle,
-  .os-shell-copy {
-    display: none;
-  }
-
-  .os-shell-container pre[hidden] {
-    display: block !important;
-  }
-}

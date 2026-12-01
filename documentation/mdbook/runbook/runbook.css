@@ -346,14 +346,3 @@ body {
     font-size: 1.3rem;
   }
 }
-
-@media print {
-  .runbook-block-toggle,
-  .runbook-copy {
-    display: none;
-  }
-
-  [hidden] {
-    display: block !important;
-  }
-}

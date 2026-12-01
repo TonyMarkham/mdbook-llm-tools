@@ -8,7 +8,7 @@
 set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-Command"]
 
 # Every binary published in dist/, each built from the package of the same name.
-bins := "runbook manual-tests"
+bins := "runbook"
 dist := "dist"
 
 # Every platform a binary is published for.

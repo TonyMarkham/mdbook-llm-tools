@@ -44,13 +44,14 @@ book or convert an existing one, before changing anything.
    `.claude/skills/mdbook-runbooks/bin/runbook generate --book <book>`. Commit the
    generated `runbook-contexts.js`: `mdbook build` does not run `generate`, and
    `check` fails when the file is stale.
-5. **Step cards, expected results and source blocks.** The theme draws only
-   command blocks. Numbered steps as cards, expected-result boxes and source
-   blocks come from the mdbook-steps, mdbook-expected and mdbook-source skills.
-   Set all three up in the same book, following each one's `SKILL.md`, unless
-   the user does not want them. Pages that show expected output need
-   mdbook-expected, and pages that show files or configuration need
-   mdbook-source.
+5. **Step cards, expected results, source blocks and callouts.** The theme
+   draws only command blocks. Numbered steps as cards, expected-result boxes,
+   source blocks and callout boxes come from the mdbook-steps, mdbook-expected,
+   mdbook-source and mdbook-callouts skills. Set all four up in the same book,
+   following each one's `SKILL.md`, unless the user does not want them. Pages
+   that show expected output need mdbook-expected, pages that show files or
+   configuration need mdbook-source, and pages that use `[!WHY]` or
+   `[!ELEVATED]` need mdbook-callouts.
 6. **Mermaid (optional).** If the user wants diagrams, run
    `mdbook-mermaid install <book>`. It writes its own JavaScript files and
    `book.toml` entries; do not copy Mermaid files by hand.

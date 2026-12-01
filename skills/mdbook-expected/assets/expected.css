@@ -3,7 +3,7 @@
  *
  * expected.js wraps every `expected-result` code block and every `[!EXPECTED]`
  * blockquote in a container with a coloured header: collapse chevron, tick
- * icon and label. A code block that also carries the `__reconstructed__`
+ * icon and label. An empty code block shows a muted "No output". A code block that also carries the `__unverified__`
  * class gets a note at the end of its header and a red dashed border that
  * marches around the box. Override any --expected-* property in a book's own
  * stylesheet to change the colours or the corner radius.
@@ -17,7 +17,7 @@
   --expected-text: #3a2c00;
   --expected-border: #c99a06;
   --expected-hover: #d9a90f;
-  --expected-reconstructed-outline: #d32f2f;
+  --expected-unverified-outline: #d32f2f;
 }
 
 .expected-container,
@@ -30,11 +30,11 @@
   color: inherit;
 }
 
-/* A reconstructed box: a red dashed border marches around the whole box,
+/* An unverified box: a red dashed border marches around the whole box,
    header and body, until a tester replaces the output with what a run
    printed. expected.js draws the border as an SVG and reads this radius to
    round its corners. */
-.expected-container--reconstructed {
+.expected-container--unverified {
   position: relative;
   border-radius: var(--expected-radius);
 }
@@ -53,7 +53,7 @@
 
 .expected-ants rect {
   fill: none;
-  stroke: var(--expected-reconstructed-outline);
+  stroke: var(--expected-unverified-outline);
   stroke-width: 3;
   stroke-dasharray: 8 6;
   animation: expected-ants-march 0.7s linear infinite;
@@ -116,7 +116,7 @@
   background: var(--expected-hover);
 }
 
-/* The icon, label and any reconstructed note. A note that does not fit drops
+/* The icon, label and any unverified note. A note that does not fit drops
    below the label, inside this group, leaving the toggle full height. */
 .expected-title {
   display: flex;
@@ -153,7 +153,7 @@
 }
 
 /* Output worked out from the source rather than captured from a run. */
-.expected-reconstructed {
+.expected-unverified {
   align-self: center;
   margin: 0.6rem 1.2rem 0.6rem auto;
   padding: 0.2rem 0.8rem;
@@ -182,6 +182,13 @@
   font-size: 1.4rem;
   line-height: 1.55;
   white-space: pre;
+}
+
+/* An empty block, for a command that prints nothing. */
+.expected-container pre code .expected-no-output {
+  font-family: sans-serif;
+  font-style: italic;
+  opacity: 0.75;
 }
 
 .expected-container pre code,
@@ -215,20 +222,5 @@
 
   .expected-container pre {
     font-size: 1.3rem;
-  }
-}
-
-@media print {
-  .expected-toggle {
-    display: none;
-  }
-
-  .expected-container pre[hidden],
-  .expected-content[hidden] {
-    display: block !important;
-  }
-
-  .expected-ants rect {
-    animation: none;
   }
 }

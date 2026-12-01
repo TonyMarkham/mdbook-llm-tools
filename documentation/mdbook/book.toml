@@ -23,9 +23,9 @@ preferred-dark-theme = "light"
 smart-punctuation = true
 definition-lists = true
 admonitions = true
-additional-css = ["assets/layout.css", "runbook/runbook.css", "assets/os-shells.css", "assets/steps.css", "assets/expected.css", "assets/source.css"]
+additional-css = ["assets/layout.css", "runbook/runbook.css", "assets/os-shells.css", "assets/steps.css", "assets/expected.css", "assets/source.css", "assets/callouts.css"]
 # runbook-contexts.js must load before runbook.js.
-additional-js = ["runbook/runbook-contexts.js", "runbook/runbook.js", "assets/os-shells.js", "assets/steps.js", "assets/expected.js", "assets/source.js"]
+additional-js = ["runbook/runbook-contexts.js", "runbook/runbook.js", "assets/os-shells.js", "assets/steps.js", "assets/expected.js", "assets/source.js", "assets/callouts.js"]
 no-section-label = true
 sidebar-header-nav = false
 hash-files = false
@@ -39,6 +39,6 @@ level = 0
 copyable = false
 runnable = false
 
+# No print page: opening it starts printing straight away.
 [output.html.print]
-enable = true
-page-break = true
+enable = false

@@ -31,7 +31,20 @@ const RETIRED_ROLES: [(&str, &str, &str, &str); 2] = [
     ),
 ];
 /// Sorted, because messages list them in this order.
-const ADMONITIONS: [&str; 6] = ["CAUTION", "EXPECTED", "IMPORTANT", "NOTE", "TIP", "WARNING"];
+const ADMONITIONS: [&str; 12] = [
+    "CAUTION",
+    "ELEVATED",
+    "EXPECTED",
+    "IMPORTANT",
+    "NEXT",
+    "NOTE",
+    "PURPOSE",
+    "SETUP",
+    "TEARDOWN",
+    "TIP",
+    "WARNING",
+    "WHY",
+];
 const SUMMARY: &str = "SUMMARY.md";
 
 /// Runs every check and prints the result. Returns the process exit code.

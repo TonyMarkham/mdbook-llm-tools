@@ -16,9 +16,12 @@
  *
  * Neither gets a copy button: an expected result is read, not reused.
  *
- * A code block that also carries the `__reconstructed__` class holds output
+ * An empty code block means the command prints nothing; its body shows a muted
+ * "No output" in place of the output.
+ *
+ * A code block that also carries the `__unverified__` class holds output
  * worked out from the source rather than captured from a run, as in
- * ```text expected-result __reconstructed__. Its header says so, and a red
+ * ```text expected-result __unverified__. Its header says so, and a red
  * dashed border marches around it, until a tester replaces the output with
  * what a run printed and removes the class.
  *
@@ -28,8 +31,9 @@
   const CODE_CLASS = "expected-result";
   const PROSE_MARKER = "[!EXPECTED]";
   const LABEL = "Expected result";
-  const RECONSTRUCTED_CLASS = "__reconstructed__";
-  const RECONSTRUCTED_NOTE = "Reconstructed from the source, not captured from a run";
+  const NO_OUTPUT = "No output";
+  const UNVERIFIED_CLASS = "__unverified__";
+  const UNVERIFIED_NOTE = "Unverified: worked out from the source, not captured from a run";
   const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
   // How far the marching border sits outside the box, in pixels. Must match
   // the inset of `.expected-ants` in expected.css.
@@ -96,15 +100,15 @@
   }
 
   // The note sits in the header, not the body, so it still shows when the
-  // block is collapsed and when the page is printed.
-  function createReconstructedNote() {
+  // block is collapsed.
+  function createUnverifiedNote() {
     const note = document.createElement("span");
-    note.className = "expected-reconstructed";
-    note.textContent = RECONSTRUCTED_NOTE;
+    note.className = "expected-unverified";
+    note.textContent = UNVERIFIED_NOTE;
     return note;
   }
 
-  function createHeader(target, container, reconstructed) {
+  function createHeader(target, container, unverified) {
     const header = document.createElement("div");
     header.className = "expected-header";
 
@@ -118,15 +122,15 @@
     title.className = "expected-title";
     title.append(createIcon(), label);
 
-    if (reconstructed) {
-      title.append(createReconstructedNote());
+    if (unverified) {
+      title.append(createUnverifiedNote());
     }
 
     header.append(createToggle(target, container), title);
     return header;
   }
 
-  // The marching border of a reconstructed box: a dashed, rounded rectangle
+  // The marching border of an unverified box: a dashed, rounded rectangle
   // just outside the box, whose dashes expected.css animates. An SVG rather
   // than a CSS border, because only an SVG stroke can be dashed, animated and
   // follow the box's rounded corners. Sized in percentages, so it follows the
@@ -157,20 +161,29 @@
         continue;
       }
 
-      const reconstructed = code.classList.contains(RECONSTRUCTED_CLASS);
+      const unverified = code.classList.contains(UNVERIFIED_CLASS);
+
+      // An empty block: the command prints nothing.
+      if (code.textContent.trim() === "") {
+        const empty = document.createElement("span");
+        empty.className = "expected-no-output";
+        empty.textContent = NO_OUTPUT;
+        code.replaceChildren(empty);
+      }
+
       const container = document.createElement("div");
       container.className = "expected-container expected-container--code";
 
-      if (reconstructed) {
-        container.classList.add("expected-container--reconstructed");
+      if (unverified) {
+        container.classList.add("expected-container--unverified");
       }
 
       pre.before(container);
-      container.append(createHeader(pre, container, reconstructed), pre);
+      container.append(createHeader(pre, container, unverified), pre);
 
       // Added once the container is in the page, so its corner radius can be
       // read.
-      if (reconstructed) {
+      if (unverified) {
         container.append(createAnts(container));
       }
     }

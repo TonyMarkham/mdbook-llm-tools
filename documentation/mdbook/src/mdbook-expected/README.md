@@ -7,7 +7,7 @@ see after doing something. Literal output and results described in prose both
 render as a yellow box, with a header holding a collapse chevron, a tick icon
 and the label "Expected result". Neither has a copy button, because an
 expected result is read, not reused. Literal output worked out from the source
-rather than captured from a run is marked as reconstructed, with a red dashed
+rather than captured from a run is marked as unverified, with a red dashed
 border that marches around the box and a note in its header.
 
 ## The Blocks
@@ -35,10 +35,23 @@ as the last line `install.sh` prints, read from the script:
 
 > [!NOTE]
 >
-> Both paths start with the root of the repository you installed into.
+> The path starts with the root of the repository you installed into.
 
-```text expected-result __reconstructed__
-PASS: installed mdbook-base, mdbook-runbooks, mdbook-os-shells, mdbook-steps, mdbook-expected, mdbook-source, mdbook-manual-tests and mdbook-manual-tests-clear-history to /home/you/project/.claude/skills, and mdbook-manual-tests-checker to /home/you/project/.claude/agents
+```text expected-result __unverified__
+PASS: installed mdbook-base, mdbook-runbooks, mdbook-os-shells, mdbook-steps, mdbook-expected, mdbook-source, mdbook-callouts and mdbook-manual-tests to /home/you/project/.claude/skills
+```
+
+A command that prints nothing:
+
+```bash shell-linux
+true
+```
+
+```zsh shell-macos
+true
+```
+
+```text expected-result
 ```
 
 A result that is a description rather than literal output:
@@ -60,19 +73,32 @@ mdbook v0.5.4
 ````
 
 When the output was worked out from the source rather than captured from a
-run, add the `__reconstructed__` class after `expected-result`. The box then
+run, add the `__unverified__` class after `expected-result`. The box then
 has a red dashed border that marches around it, and its header says
-"Reconstructed from the source, not captured from a run".
+"Unverified: worked out from the source, not captured from a run".
 
 The moving border asks whoever runs the step to capture the real output:
 replace the block's contents with exactly what the run printed, and remove the
 class in the same edit. Never remove the class alone, which leaves
-reconstructed output looking captured. The border stops moving for readers who
-ask for reduced motion, and when printed.
+unverified output looking captured. The border stops moving for readers who
+ask for reduced motion.
 
 ````markdown source
-```text expected-result __reconstructed__
+```text expected-result __unverified__
 PASS: example.service is active.
+```
+````
+
+When a command prints nothing, write an empty block. The box shows a muted "No
+output" in place of the output, so every page shows it the same way. Anything
+that qualifies it goes in a callout before it, as for any other result:
+
+````markdown source
+> [!NOTE]
+>
+> If there is no record, a `WARNING:` line says so.
+
+```text expected-result
 ```
 ````
 
@@ -89,8 +115,8 @@ marker on every line, including blank ones:
   nothing between them but the admonitions that qualify the result.
 - Any prose that qualifies a result goes before its block, in an admonition,
   never after it. Nobody reads past a block until they have compared it.
-- Prefer output captured from a real run, and mark reconstructed output with
-  the `__reconstructed__` class.
+- Prefer output captured from a real run, and mark unverified output with
+  the `__unverified__` class.
 - Mark illustrative output, such as an example that is not what this command
   prints, in a `[!NOTE]` before the block.
 - When a value varies between runs, such as a version, a timestamp or a path,
@@ -133,7 +159,7 @@ shows when the book is opened straight from disk.
 | `--expected-text` | `#3a2c00` | The body text. |
 | `--expected-border` | `#c99a06` | The border. |
 | `--expected-hover` | `#d9a90f` | The chevron on hover. |
-| `--expected-reconstructed-outline` | `#d32f2f` | The marching border of a reconstructed box. |
+| `--expected-unverified-outline` | `#d32f2f` | The marching border of an unverified box. |
 | `--expected-radius` | `1.2rem` | The corner radius. |
 
 To change them for one book, override those properties in the book's own

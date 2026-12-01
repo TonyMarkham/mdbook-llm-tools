@@ -31,6 +31,6 @@ sidebar-header-nav = false
 enable = true
 level = 0
 
+# No print page: opening it starts printing straight away.
 [output.html.print]
-enable = true
-page-break = true
+enable = false

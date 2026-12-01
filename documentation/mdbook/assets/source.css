@@ -227,14 +227,3 @@ html.ayu {
     font-size: 1.3rem;
   }
 }
-
-@media print {
-  .source-toggle,
-  .source-copy {
-    display: none;
-  }
-
-  .source-container pre[hidden] {
-    display: block !important;
-  }
-}

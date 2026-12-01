@@ -1,4 +1,4 @@
-# Installs this repository's Claude Code skills and agents into a git repository, from
+# Installs this repository's Claude Code skills into a git repository, from
 # this repository's files on GitHub. Nothing is installed outside that
 # repository. The Windows counterpart of install.sh.
 #
@@ -12,14 +12,11 @@
 #   mdbook-steps\           the skill
 #   mdbook-expected\        the skill
 #   mdbook-source\          the skill
-#   mdbook-manual-tests\    the skill, plus bin\manual-tests.exe
-#   mdbook-manual-tests-clear-history\   the skill
-#
-# and into <repo>\.claude\agents\:
-#   mdbook-manual-tests-checker.md
+#   mdbook-callouts\        the skill
+#   mdbook-manual-tests\    the skill
 #
 # Each bin\ directory gets its own .gitignore, so the binaries are never
-# committed. Skill and agent files are overwritten with the versions at <ref>.
+# committed. Skill files are overwritten with the versions at <ref>.
 #
 # Options (or environment variables, which also work with `irm | iex`):
 #   -Ref <git ref>   branch, tag or commit of mdbook-llm-tools to install from
@@ -44,11 +41,9 @@ $ErrorActionPreference = "Stop"
 
 $SourceRepo = "TonyMarkham/mdbook-llm-tools"
 $SkillsDir = ".claude/skills"
-$AgentsDir = ".claude/agents"
 # Each binary, with the skill whose bin\ directory it goes in.
 $Binaries = @(
     @{ Name = "runbook"; Skill = "mdbook-runbooks" }
-    @{ Name = "manual-tests"; Skill = "mdbook-manual-tests" }
 )
 $Target = "x86_64-pc-windows-gnu"
 $DownloadAttempts = 3
@@ -82,15 +77,11 @@ $SkillFiles = @(
     "mdbook-source/SKILL.md"
     "mdbook-source/assets/source.css"
     "mdbook-source/assets/source.js"
+    "mdbook-callouts/SKILL.md"
+    "mdbook-callouts/assets/callouts.css"
+    "mdbook-callouts/assets/callouts.js"
     "mdbook-manual-tests/SKILL.md"
     "mdbook-manual-tests/reference/conventions.md"
-    "mdbook-manual-tests-clear-history/SKILL.md"
-)
-
-# Every agent, relative to agents/ in this repository. Keep this list the same
-# as AGENT_FILES in install.sh.
-$AgentFiles = @(
-    "mdbook-manual-tests-checker.md"
 )
 
 function Fail([string]$Message) {
@@ -145,9 +136,8 @@ usage: install.ps1 [-Ref <git ref>] [-Repo <path>]
   -Repo <path>     git repository to install into (default: the current one)
 
 Installs the mdbook-base, mdbook-runbooks, mdbook-os-shells, mdbook-steps,
-mdbook-expected, mdbook-source, mdbook-manual-tests and
-mdbook-manual-tests-clear-history skills into <repo>\.claude\skills\, and the
-mdbook-manual-tests-checker agent into <repo>\.claude\agents\.
+mdbook-expected, mdbook-source, mdbook-callouts and mdbook-manual-tests skills
+into <repo>\.claude\skills\.
 "@
     return
 }
@@ -196,18 +186,6 @@ try {
         }
     }
 
-    New-Item -ItemType Directory -Force -Path (Join-Path $TempDir "agents") | Out-Null
-    foreach ($file in $AgentFiles) {
-        $url = "$BaseUrl/agents/$file"
-        $destination = Join-Path $TempDir (ConvertTo-LocalPath "agents/$file")
-        Write-Host "  downloading $url"
-        try {
-            Save-Url $url $destination
-        } catch {
-            Fail "could not download $url; check that '$Ref' exists and has agents/$file."
-        }
-    }
-
     New-Item -ItemType Directory -Force -Path (Join-Path $TempDir "bin") | Out-Null
     foreach ($binary in $Binaries) {
         $name = $binary.Name
@@ -235,18 +213,6 @@ try {
     foreach ($file in $SkillFiles) {
         $source = Join-Path $TempDir (ConvertTo-LocalPath "skills/$file")
         $destination = Join-Path $RepoRoot (ConvertTo-LocalPath "$SkillsDir/$file")
-        try {
-            New-Item -ItemType Directory -Force -Path (Split-Path $destination) | Out-Null
-            Copy-Item -Force -Path $source -Destination $destination
-        } catch {
-            Fail "could not write $destination."
-        }
-    }
-
-    # Install the agents.
-    foreach ($file in $AgentFiles) {
-        $source = Join-Path $TempDir (ConvertTo-LocalPath "agents/$file")
-        $destination = Join-Path $RepoRoot (ConvertTo-LocalPath "$AgentsDir/$file")
         try {
             New-Item -ItemType Directory -Force -Path (Split-Path $destination) | Out-Null
             Copy-Item -Force -Path $source -Destination $destination
@@ -292,7 +258,7 @@ try {
         }
     }
 
-    Write-Host "PASS: installed mdbook-base, mdbook-runbooks, mdbook-os-shells, mdbook-steps, mdbook-expected, mdbook-source, mdbook-manual-tests and mdbook-manual-tests-clear-history to $(Join-Path $RepoRoot (ConvertTo-LocalPath $SkillsDir)), and mdbook-manual-tests-checker to $(Join-Path $RepoRoot (ConvertTo-LocalPath $AgentsDir))" -ForegroundColor Green
+    Write-Host "PASS: installed mdbook-base, mdbook-runbooks, mdbook-os-shells, mdbook-steps, mdbook-expected, mdbook-source, mdbook-callouts and mdbook-manual-tests to $(Join-Path $RepoRoot (ConvertTo-LocalPath $SkillsDir))" -ForegroundColor Green
 } finally {
     Remove-Item -Recurse -Force -Path $TempDir -ErrorAction SilentlyContinue
 }

@@ -53,7 +53,7 @@ The language always comes first.
 | `source` | A file, lines to append to one, or a snippet the reader reproduces by hand. | Yes | mdbook-source |
 | `expected-result` | Literal output the reader compares against. | No | mdbook-expected |
 
-A fence has at most one of these classes. `__reconstructed__` is not one of
+A fence has at most one of these classes. `__unverified__` is not one of
 them: it only follows `expected-result`, to mark output worked out from the
 source. See
 [Non-executable blocks](#non-executable-blocks) and
@@ -113,12 +113,12 @@ UUID, a timestamp, a fingerprint), say so in a `[!NOTE]` before the block
 rather than inventing placeholder syntax.
 
 When the output was worked out from the source rather than captured from a
-run, add the `__reconstructed__` class after `expected-result`. The box then
+run, add the `__unverified__` class after `expected-result`. The box then
 has a red marching dashed border and a header note saying so. Whoever runs the
 step replaces the block's contents with exactly what the run printed and
 removes the class in the same edit, never the class alone.
 
-```text expected-result __reconstructed__
+```text expected-result __unverified__
 Action
 ```
 
@@ -208,9 +208,17 @@ export C_RESET=$'\033[0m'
 | `IMPORTANT` | Information the reader must not overlook |
 | `WARNING` | A risky condition that requires attention |
 | `CAUTION` | A potentially destructive outcome or a reason to stop |
+| `WHY` | Why a step is done (drawn by the mdbook-callouts skill) |
+| `ELEVATED` | Commands, and their results, that need administrator or root rights (drawn by the mdbook-callouts skill) |
 | `EXPECTED` | A prose expected result (drawn by the mdbook-expected skill) |
+| `PURPOSE` | What a page is for (drawn by the mdbook-steps skill) |
+| `SETUP` | A link to the page that prepares for this one (drawn by the mdbook-steps skill) |
+| `TEARDOWN` | A link to the page that undoes the setup (drawn by the mdbook-steps skill) |
+| `NEXT` | A link to the page to read after this one (drawn by the mdbook-steps skill) |
 
-Any other tag renders as a plain blockquote, and the checker rejects it. Write
+mdBook draws the first five itself; the mdbook-callouts skill restyles them to
+match the others. Any other tag renders as a plain blockquote, and the checker
+rejects it. Write
 the tag as the first line of a blockquote, and keep the `>` marker on every
 line, including blank lines and list items:
 

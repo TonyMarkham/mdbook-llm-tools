@@ -14,7 +14,8 @@ read, not reused.
 | Markdown | Use for |
 | --- | --- |
 | ```` ```text expected-result ```` | Literal output the reader compares against. |
-| ```` ```text expected-result __reconstructed__ ```` | Literal output worked out from the source, not captured from a run. |
+| ```` ```text expected-result __unverified__ ```` | Literal output worked out from the source, not captured from a run. |
+| An empty ```` ```text expected-result ```` block | A command that prints nothing. The box shows a muted "No output". |
 | `> [!EXPECTED]` | A result described in prose. |
 
 Files in this skill, relative to this `SKILL.md`:
@@ -71,28 +72,42 @@ on every line, including blank ones:
   output, and `[!WARNING]` for what to do when the result differs or the step
   fails.
 - Prefer output captured from a real run. When the output was worked out from
-  the source instead, add the `__reconstructed__` class after `expected-result`:
+  the source instead, add the `__unverified__` class after `expected-result`:
 
   ````markdown
-  ```text expected-result __reconstructed__
+  ```text expected-result __unverified__
   PASS: example.service is active.
   ```
   ````
 
   The box then has a red dashed border that marches around it, and its header
-  says "Reconstructed from the source, not captured from a run", so no prose
+  says "Unverified: worked out from the source, not captured from a run", so no prose
   needs to say so. The moving border asks whoever runs the
   step to capture the real output: replace the block's contents with exactly
   what the run printed, and remove the class in the same edit. Never remove
-  the class alone, which would leave reconstructed output looking captured.
-  The border stops moving for readers who ask for reduced motion, and when
-  printed.
+  the class alone, which would leave unverified output looking captured.
+  The border stops moving for readers who ask for reduced motion.
 - Mark illustrative output, such as an example that is not what this command
   prints, as such in a `[!NOTE]` before the block.
 - When a value varies between runs, such as a UUID, a timestamp or a path, say
   so in a `[!NOTE]` before the block rather than inventing placeholder syntax.
 - Use `text` as the language unless the output really is in a language worth
   highlighting, such as `json`.
+- When a command prints nothing, write an empty block, which the box shows as a
+  muted "No output". Never describe it in words, such as "Nothing is
+  printed." Anything that qualifies it, such as a line that appears only in
+  some cases, goes in a callout before it, like any other result:
+
+  ````markdown
+  > [!NOTE]
+  >
+  > If there is no record, a `WARNING:` line says so.
+
+  ```text expected-result
+  ```
+  ````
+
+  An empty block can carry `__unverified__` too.
 - Only results go in these blocks. Commands and configuration go in their own
   blocks.
 
@@ -105,8 +120,8 @@ page you change in the built book before reporting it done.
 The box is set by CSS properties in `expected.css`: `--expected-header` and
 `--expected-header-text` for the header, `--expected-background` and
 `--expected-text` for the body, `--expected-border` for the border,
-`--expected-hover` for the chevron on hover, `--expected-reconstructed-outline`
-for the marching border of a reconstructed box, and `--expected-radius` for
+`--expected-hover` for the chevron on hover, `--expected-unverified-outline`
+for the marching border of an unverified box, and `--expected-radius` for
 the corner radius. To change them for one book, override those properties in the
 book's own stylesheet rather than editing `expected.css`, so a later update of
 the skill's files does not lose the change. Keep the header text and body text

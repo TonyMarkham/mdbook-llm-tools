@@ -1,6 +1,6 @@
 ---
 name: mdbook-base
-description: Create an mdBook, or bring an existing one up to the base settings every book here uses — create-missing = false, links to a README.md that work in the built book, admonitions, smart punctuation, no section numbers, page headings kept out of the sidebar, folding sidebar sections, the print page, and a wide layout from assets/layout.css. Use when creating a new mdBook, when another mdbook skill needs a book set up first, or when changing a book's general book.toml settings or page width.
+description: Create an mdBook, or bring an existing one up to the base settings every book here uses — create-missing = false, links to a README.md that work in the built book, admonitions, smart punctuation, no section numbers, page headings kept out of the sidebar, folding sidebar sections, no print page, and a wide layout from assets/layout.css. Use when creating a new mdBook, when another mdbook skill needs a book set up first, or when changing a book's general book.toml settings or page width.
 ---
 
 # mdBook base
@@ -28,7 +28,7 @@ Files in this skill, relative to this `SKILL.md`:
 | `no-section-label = true` | No "1.2." numbers in the sidebar. |
 | `sidebar-header-nav = false` | The sidebar lists pages only, not the headings inside them. |
 | `[output.html.fold]` | Sidebar sections fold, and start folded except the one holding the current page. |
-| `[output.html.print]` | The print page, with a page break between chapters. |
+| `[output.html.print] enable = false` | No print page and no printer icon. mdBook's print page starts printing as soon as it opens. |
 | `assets/layout.css` | A text column up to 115rem wide (mdBook's default is 75rem), a 500px sidebar and 3rem of padding. |
 
 ## Create a book
