@@ -44,6 +44,7 @@ Quality matters infinitely more than speed.
 The user does not read walls of text.
 
 - Keep replies short.
+- NEVER pad replies. Answer only what was asked: no explanations, justifications, history, excuses or offers the user didn't ask for.
 - Put anything that needs the user's decision or action first, not buried in a report.
 
 ## Asking Questions
