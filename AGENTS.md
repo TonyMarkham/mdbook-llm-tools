@@ -51,6 +51,8 @@ The user does not read walls of text.
 
 NEVER use Claude Code's question interface (multiple-choice prompts or answer buttons). When you need input, ask in plain chat and have a real conversation.
 
+NEVER end a reply with a question on its own last line. The Claude desktop app turns that into answer buttons. Put the question first, with other text after it.
+
 ## Answering Questions
 
 When the user asks a question, answer it. A question is NEVER a request for edits or any other action. Don't change anything until the user explicitly asks for a change.
