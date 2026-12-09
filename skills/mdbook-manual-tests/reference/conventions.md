@@ -123,6 +123,8 @@ headings, and no prose outside the cards and steps.
 >
 > [Service](../common/setup/service.md)
 
+<!-- BEGIN:disable-the-service -->
+
 ### 1. Disable the service
 
 > [!WHY]
@@ -147,6 +149,10 @@ headings, and no prose outside the cards and steps.
 > disabled the example service; it keeps running until `example service stop` stops it
 > ```
 
+<!-- END:disable-the-service -->
+
+<!-- BEGIN:check-what-status-reports -->
+
 ### 2. Check what status reports
 
 > [!WHY]
@@ -160,6 +166,8 @@ example status
 ```text expected-result __unverified__
 running (disabled)
 ```
+
+<!-- END:check-what-status-reports -->
 
 > [!TEARDOWN]
 >
@@ -227,6 +235,8 @@ these docs, whether one test uses a doc or a hundred.
 >
 > Records the service's state and startup type, so the teardown can put them back.
 
+<!-- BEGIN:record-the-services-state -->
+
 ### 1. Record the service's state
 
 > [!WHY]
@@ -236,6 +246,8 @@ these docs, whether one test uses a doc or a hundred.
 ```bash shell-linux
 ...
 ```
+
+<!-- END:record-the-services-state -->
 ````
 
 - Each doc covers one theme, named after what it acts on, such as `service`
@@ -272,11 +284,20 @@ A teardown doc:
 These rules apply to the steps of test pages, of setup and teardown docs, and
 of `00-before-you-start.md`.
 
-- Each step does one action, as a `###` heading starting with its number:
-  `### 1. Disable the service`.
+- Each step is a `###` heading starting with its number, such as
+  `### 1. Disable the service`, between `BEGIN` and `END` markers, following
+  the mdbook-steps `SKILL.md`.
+- Each step does one action. A step whose one purpose takes several actions,
+  such as writing a file and then reloading the service so it reads it, splits
+  them into sub-steps, `### 1.1.`, `### 1.2.` and on, following the
+  mdbook-steps `SKILL.md`. Each sub-step does one action and follows every
+  rule here for a step.
 - Each step opens with a `[!WHY]` saying why it is done.
 - Then, in this order: any callout about the command, the command, any callout
   about the result, and the result.
+- A step with sub-steps holds its `[!WHY]`, then its sub-steps, then, if the
+  sub-steps together produce something the tester can see, any callout about
+  that result and the result.
 - Every sentence in a step is in a `[!WHY]`, a callout or a result. There is no
   loose prose.
 - Every step whose action produces something the tester can see has an expected
@@ -428,6 +449,8 @@ before the first test:
 >
 > ...
 
+<!-- BEGIN:check-the-version-under-test -->
+
 ### 1. Check the version under test
 
 > [!WHY]
@@ -435,6 +458,8 @@ before the first test:
 > So the tests run the build you mean to test, not an earlier one.
 
 ...
+
+<!-- END:check-the-version-under-test -->
 
 > [!NEXT]
 >
@@ -586,6 +611,8 @@ moves and reshapes what is there. It never loses what the tester needs.
 - An expected result with the old `__reconstructed__` class gets
   `__unverified__` instead.
 - Keep output the tester captured exactly as it is.
+- Every step gets `BEGIN` and `END` markers, following the mdbook-steps
+  `SKILL.md`.
 - Before reporting the rewrite done, compare each page with its version before
   the change, such as with `git diff`, and account for every line removed:
   each was removed by a rule here, moved to where it now is, or removed with the

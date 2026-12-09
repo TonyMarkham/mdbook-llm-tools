@@ -1,6 +1,6 @@
 ---
 name: mdbook-steps
-description: Add, write and edit numbered steps in an mdBook — "### 1." headings, or "### S1." and "### C1." with a letter prefix, in any section of a page, each rendered as its own collapsible card with the step heading in a coloured title bar — and [!PURPOSE], [!SETUP], [!TEARDOWN] and [!NEXT] callouts, rendered as cards of the same kind, whose Setup and Teardown links open their page in a dialog. Use when adding step cards to a book, writing or editing a page with numbered steps or any ordered sequence, or when a page needs a purpose, setup, teardown or next card.
+description: Add, write and edit numbered steps and sub-steps in an mdBook — "### 1." headings, or "### S1." and "### C1." with a letter prefix, and "### 1.1." sub-steps, each wrapped in <!-- BEGIN:id --> and <!-- END:id --> markers, in any section of a page, each rendered as its own collapsible card with the step heading in a coloured title bar, a sub-step as a card inside its step's — and [!PURPOSE], [!SETUP], [!TEARDOWN] and [!NEXT] callouts, rendered as cards of the same kind, whose Setup and Teardown links open their page in a dialog. Use when adding step cards to a book, writing or editing a page with numbered steps, sub-steps or any ordered sequence, or when a page needs a purpose, setup, teardown or next card.
 ---
 
 # mdBook step cards
@@ -8,9 +8,10 @@ description: Add, write and edit numbered steps in an mdBook — "### 1." headin
 This skill turns numbered steps into cards. Each `### 1.` step, in any section
 of a page, renders as a card with rounded corners, a wide coloured left edge
 and a 1px outline in the same colour, its heading in a title bar of that
-colour, and everything up to the next step inside it, on a pale tint of that
-colour. A chevron at the left of
-the title bar collapses and expands the card. Every step gets the same card.
+colour, and everything between its markers inside it, on a pale tint of that
+colour. A chevron at the left of the title bar collapses and expands the card.
+Every step gets the same card. A `### 1.1.` sub-step renders as a smaller card
+of the same kind inside its step's card.
 
 Four callouts render as cards of the same kind, each in its own colour:
 
@@ -29,9 +30,9 @@ or on a web server; opened straight from disk, the link navigates as usual.
 
 Files in this skill, relative to this `SKILL.md`:
 
-- `assets/steps.js` — wraps each step in a `<section class="step-card">`,
-  builds the Purpose, Setup, Teardown and Next cards, the chevrons and the
-  dialog.
+- `assets/steps.js` — wraps each step and sub-step in a
+  `<section class="step-card">`, builds the Purpose, Setup, Teardown and Next
+  cards, the chevrons and the dialog.
 - `assets/steps.css` — draws the cards and the dialog.
 
 ## Set up a book
@@ -59,13 +60,21 @@ the runbook theme does not draw them itself.
 ````markdown
 ## Procedure
 
+<!-- BEGIN:create-the-bucket -->
+
 ### 1. Create the bucket
 
 What this step does, and why it happens here.
 
+<!-- END:create-the-bucket -->
+
+<!-- BEGIN:continue -->
+
 ### 2. Continue
 
 [Next page](next-page.md)
+
+<!-- END:continue -->
 ````
 
 - Use steps for anything the reader does or reads in order, in whatever
@@ -75,13 +84,23 @@ What this step does, and why it happens here.
 - The number may follow one capital letter, such as `### S1.` for setup steps
   and `### C1.` for cleanup steps, to keep two numbered sequences on one page
   apart, in what the reader calls them and in their links.
-- A `###` heading that does not start that way is not a step; it stays inside
-  the card of the step before it.
-- Anything between a section heading and its first step stays outside the
-  cards. Use it to give the reader the context they need before the steps:
-  what the section does, why, and anything that applies to every step.
-- `####` and smaller headings stay inside the step's card.
-- A step ends at the next step, at the next `#` or `##` heading, or at a
+- Each step sits between a `<!-- BEGIN:<id> -->` marker and an
+  `<!-- END:<id> -->` marker with the same id. The step heading is the first
+  thing after `BEGIN`. The card holds everything between the two markers.
+- The id is the step's title as a slug: lowercase letters, digits and hyphens,
+  such as `create-the-bucket`. It never contains the step's number, so
+  renumbering steps changes only their headings. Each id is used once on a
+  page.
+- Each marker is on a line of its own, with a blank line before and after it,
+  at the top level of the page: never inside a list or a blockquote.
+- A `###` heading that does not start with a number is not a step; it stays
+  inside the card it sits in.
+- `####` and smaller headings stay inside the card they sit in.
+- Anything outside every pair of markers stays outside the cards. Use the
+  space between a section heading and its first step to give the reader the
+  context they need before the steps: what the section does, why, and
+  anything that applies to every step.
+- Put a step's `END` marker before the next `#` or `##` heading, and before a
   Purpose, Setup, Teardown or Next card.
 
 A page with several numbered sequences:
@@ -89,22 +108,87 @@ A page with several numbered sequences:
 ````markdown
 ## Setup
 
+<!-- BEGIN:record-whether-the-service-is-running -->
+
 ### S1. Record whether the service is running
 
 What this step records, and why.
 
+<!-- END:record-whether-the-service-is-running -->
+
 ## Procedure
+
+<!-- BEGIN:start-the-service -->
 
 ### 1. Start the service
 
 What this step does.
 
+<!-- END:start-the-service -->
+
 ## Cleanup
+
+<!-- BEGIN:stop-the-service-if-it-was-stopped-before -->
 
 ### C1. Stop the service if it was stopped before
 
 What this step restores.
+
+<!-- END:stop-the-service-if-it-was-stopped-before -->
 ````
+
+## Write sub-steps
+
+A step that is several actions splits them into sub-steps. Each sub-step is a
+card inside its step's card.
+
+````markdown
+<!-- BEGIN:configure-the-service -->
+
+### 1. Configure the service
+
+What the step does as a whole, and why.
+
+<!-- BEGIN:write-the-config-file -->
+
+### 1.1. Write the config file
+
+What this sub-step does.
+
+<!-- END:write-the-config-file -->
+
+<!-- BEGIN:reload-the-service -->
+
+### 1.2. Reload the service
+
+What this sub-step does.
+
+<!-- END:reload-the-service -->
+
+What to check once both sub-steps are done.
+
+<!-- END:configure-the-service -->
+````
+
+- A sub-step is a `###` heading, like its step, numbered with its step's
+  number, a full stop and its own number: `### 1.1.`, `### 1.2.`, or
+  `### S1.1.` under `### S1.`.
+- Its markers sit inside its step's markers, and follow the same rules.
+- Anything in the step after a sub-step's `END` marker is back in the step's
+  own card, after its sub-steps.
+- Sub-steps go one level deep: a sub-step has no sub-steps of its own.
+
+## Pages without markers
+
+Pages written before markers existed have steps with no markers. They still
+render: each step card holds its heading and everything after it, up to the
+next step, the next `#` or `##` heading, or a Purpose, Setup, Teardown or Next
+card. Such a page has no sub-steps.
+
+- A page with any marker uses markers for all its steps; a step heading there
+  without markers is not drawn as a card.
+- Every page you write or edit uses markers. Add markers to every step on a
+  page you edit, so the page never mixes the two.
 
 ## Write a Purpose, Setup, Teardown or Next card
 
@@ -120,9 +204,13 @@ including blank ones:
 >
 > [Service](../common/setup/service.md)
 
+<!-- BEGIN:disable-the-service -->
+
 ### 1. Disable the service
 
 ...
+
+<!-- END:disable-the-service -->
 
 > [!TEARDOWN]
 >
@@ -145,6 +233,9 @@ Open every page you change in the built book, and check that:
 
 - each numbered step, in every section, is its own card, with its
   heading as the title bar;
+- each sub-step is a card inside its step's card;
+- the browser's console has no `Step cards:` error, which names a marker that
+  is unmatched, unclosed, used twice or not followed by a step heading;
 - each Purpose, Setup, Teardown and Next callout is a card, with no tag left
   in it;
 - nothing that belongs to a step sits outside its card; and
@@ -170,6 +261,9 @@ The cards are set by CSS properties in `steps.css`:
 | `--step-card-margin` | `3.2rem` | The space above and below each card. |
 | `--step-card-padding` | `2.4rem` | The space inside each card. |
 | `--step-card-title-padding` | `1.2rem` | The space above and below the title. |
+| `--step-card-sub-margin` | `2.4rem` | The space above and below each sub-step card. |
+| `--step-card-sub-padding` | `1.6rem` | The space inside each sub-step card. |
+| `--step-card-sub-title-size` | `1em` | The size of a sub-step's title. |
 
 Each card's body is a pale tint of its title bar's colour, mixed into mdBook's
 `--bg`, so it stays readable in every mdBook theme. Keep the title text readable against each accent colour. To change any

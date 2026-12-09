@@ -17,6 +17,8 @@ The result this runbook produces, and why it matters.
 
 ## Procedure
 
+<!-- BEGIN:step-title -->
+
 ### 1. Step title
 
 One line saying what this step accomplishes and why it happens here.
@@ -29,14 +31,22 @@ printf 'Action\n'
 Action
 ```
 
+<!-- END:step-title -->
+
+<!-- BEGIN:continue -->
+
 ### 2. Continue
 
 [Next runbook title](next-runbook.md)
+
+<!-- END:continue -->
 ````
 
-- Steps are numbered `### N.` headings, in whatever section needs them. A
-  heading that does not start with a number is not a step. The mdbook-steps
-  skill draws each step as a card; its `SKILL.md` has the full rules.
+- Steps are numbered `### N.` headings, in whatever section needs them, each
+  between `<!-- BEGIN:<id> -->` and `<!-- END:<id> -->` markers. A step can
+  hold `### N.1.` sub-steps. A heading that does not start with a number is not
+  a step. The mdbook-steps skill draws each step and sub-step as a card; its
+  `SKILL.md` has the full rules.
 - The final step of a chapter that is part of a sequence is `Continue`, holding
   a link to the next chapter.
 - Do not add empty prerequisites, metadata, rollback or troubleshooting

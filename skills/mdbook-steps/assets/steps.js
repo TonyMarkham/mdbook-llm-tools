@@ -3,7 +3,7 @@
 /*
  * Step cards for mdBook.
  *
- * Wraps each numbered step in a <section class="step-card">, which steps.css
+ * Wraps each numbered step and sub-step in a <section class="step-card">, which steps.css
  * draws as a card: a title bar in the card's colour, holding a collapse
  * chevron and the step heading, above the step's content. A step is a "###"
  * heading whose text starts with a number and a full stop, optionally after a
@@ -17,8 +17,18 @@
  * Setup or Teardown card opens its page in a dialog over this one, when the
  * book is served over HTTP; opened from disk, the link navigates as usual.
  *
- * A step card holds its heading and everything after it, up to the next step,
- * the next h1 or h2, or a Purpose, Setup, Teardown or Next card.
+ * A page marks its steps in one of two ways:
+ *
+ * - With markers: each step and sub-step sits between <!-- BEGIN:<id> --> and
+ *   <!-- END:<id> --> comments, which mdBook passes through to <main>. A card
+ *   holds everything between its two markers, so a sub-step, "### 1.1.",
+ *   between the markers of its step becomes a card inside that step's card,
+ *   and anything after the sub-step's END marker is back in the step's card.
+ * - Without markers, for pages written before markers existed: a step card
+ *   holds its heading and everything after it, up to the next step, the next
+ *   h1 or h2, or a Purpose, Setup, Teardown or Next card.
+ *
+ * A page with any marker uses markers for all its steps.
  *
  * mdBook renders a page as flat siblings inside <main>, so this only moves
  * existing elements. It can run before or after other scripts that wrap code
@@ -26,7 +36,12 @@
  */
 
 const STEP_HEADING_PATTERN = /^[A-Z]?\d+\./;
+// A step or sub-step heading on a page with markers: "1.", "S1.", "1.1.".
+const MARKED_STEP_HEADING_PATTERN = /^[A-Z]?\d+(?:\.\d+)?\.(?:\s|$)/;
+const MARKER_PATTERN = /^\s*(BEGIN|END):(\S*)\s*$/;
+const MARKER_ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const STEP_CARD_CLASS = "step-card";
+const SUB_STEP_CARD_CLASS = "step-card--sub";
 const CALLOUT_CARDS = {
   "[!PURPOSE]": { kind: "purpose", label: "Purpose" },
   "[!SETUP]": { kind: "setup", label: "Setup" },
@@ -85,27 +100,147 @@ function initializeCalloutCards() {
   }
 }
 
+// The BEGIN or END marker a node is, or null.
+function readMarker(node) {
+  if (node.nodeType !== Node.COMMENT_NODE) {
+    return null;
+  }
+
+  const match = MARKER_PATTERN.exec(node.data);
+  return match ? { kind: match[1], id: match[2] } : null;
+}
+
+function hasMarkers(main) {
+  return [...main.childNodes].some((node) => readMarker(node));
+}
+
+function reportMarkerError(message) {
+  console.error(`Step cards: ${message}`);
+}
+
+// Builds the cards of a page with markers. Each BEGIN opens a card inside the
+// innermost open one, and its END closes it; the marker comments are removed.
+function initializeMarkedStepCards(main) {
+  const open = [];
+  const seen = new Set();
+
+  for (const node of [...main.childNodes]) {
+    const marker = readMarker(node);
+
+    if (!marker) {
+      if (open.length > 0 && node.nodeType === Node.ELEMENT_NODE) {
+        open[open.length - 1].card.append(node);
+      }
+
+      continue;
+    }
+
+    if (!MARKER_ID_PATTERN.test(marker.id)) {
+      reportMarkerError(
+        `"${marker.kind}:${marker.id}" needs an id of lowercase letters, digits and hyphens.`,
+      );
+    }
+
+    if (marker.kind === "BEGIN") {
+      if (seen.has(marker.id)) {
+        reportMarkerError(`BEGIN:${marker.id} is used more than once on this page.`);
+      }
+
+      seen.add(marker.id);
+
+      const card = document.createElement("section");
+      card.className = STEP_CARD_CLASS;
+      card.dataset.stepId = marker.id;
+
+      if (open.length > 0) {
+        card.classList.add(SUB_STEP_CARD_CLASS);
+        open[open.length - 1].card.append(card);
+      } else {
+        node.before(card);
+      }
+
+      open.push({ id: marker.id, card });
+    } else {
+      const index = open.findLastIndex((entry) => entry.id === marker.id);
+
+      if (index === -1) {
+        reportMarkerError(`END:${marker.id} has no open BEGIN:${marker.id} before it.`);
+      } else {
+        for (const entry of open.splice(index).slice(1)) {
+          reportMarkerError(`BEGIN:${entry.id} is closed by END:${marker.id}, not END:${entry.id}.`);
+        }
+      }
+    }
+
+    node.remove();
+  }
+
+  for (const entry of open) {
+    reportMarkerError(`BEGIN:${entry.id} has no END:${entry.id}.`);
+  }
+
+  for (const card of main.querySelectorAll(`section.${STEP_CARD_CLASS}[data-step-id]`)) {
+    const heading = card.firstElementChild;
+    const id = card.dataset.stepId;
+
+    if (
+      !heading ||
+      heading.tagName !== "H3" ||
+      !MARKED_STEP_HEADING_PATTERN.test(heading.textContent.trim())
+    ) {
+      reportMarkerError(`BEGIN:${id} is not followed by a step heading, such as "### 1." or "### 1.1.".`);
+    } else if (heading.id) {
+      card.setAttribute("aria-labelledby", heading.id);
+    }
+
+    for (const node of card.children) {
+      if (node.tagName === "H1" || node.tagName === "H2") {
+        const hashes = "#".repeat(Number(node.tagName[1]));
+        reportMarkerError(`BEGIN:${id} holds a "${hashes}" heading; put END:${id} before it.`);
+      }
+    }
+  }
+
+  for (const heading of main.querySelectorAll("h3")) {
+    if (
+      MARKED_STEP_HEADING_PATTERN.test(heading.textContent.trim()) &&
+      !(heading.parentElement.dataset.stepId && heading.parentElement.firstElementChild === heading)
+    ) {
+      reportMarkerError(`"${heading.textContent.trim()}" is not directly after a BEGIN marker.`);
+    }
+  }
+}
+
+// Builds the cards of a page without markers, from its step headings.
+function initializeHeadingStepCards(main) {
+  let card = null;
+
+  for (const node of [...main.children]) {
+    if (isStepHeading(node)) {
+      card = document.createElement("section");
+      card.className = STEP_CARD_CLASS;
+
+      if (node.id) {
+        card.setAttribute("aria-labelledby", node.id);
+      }
+
+      node.before(card);
+    } else if (endsCard(node)) {
+      card = null;
+    }
+
+    if (card) {
+      card.append(node);
+    }
+  }
+}
+
 function initializeStepCards() {
   for (const main of document.querySelectorAll("main")) {
-    let card = null;
-
-    for (const node of [...main.children]) {
-      if (isStepHeading(node)) {
-        card = document.createElement("section");
-        card.className = STEP_CARD_CLASS;
-
-        if (node.id) {
-          card.setAttribute("aria-labelledby", node.id);
-        }
-
-        node.before(card);
-      } else if (endsCard(node)) {
-        card = null;
-      }
-
-      if (card) {
-        card.append(node);
-      }
+    if (hasMarkers(main)) {
+      initializeMarkedStepCards(main);
+    } else {
+      initializeHeadingStepCards(main);
     }
   }
 }

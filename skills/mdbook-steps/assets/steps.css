@@ -9,6 +9,9 @@
  * in a Setup or Teardown card opens its page in a dialog. Override any
  * --step-card-* property in a book's own stylesheet to change the look.
  *
+ * A sub-step, such as "### 1.1.", is a smaller card of the same kind inside
+ * its step's card.
+ *
  * Each card's body is a pale tint of its title bar's colour, mixed into
  * mdBook's page background, so the cards stay readable in every mdBook theme,
  * light or dark. The accent colours are the same in all of them.
@@ -28,6 +31,9 @@
   --step-card-margin: 3.2rem;
   --step-card-padding: 2.4rem;
   --step-card-title-padding: 1.2rem;
+  --step-card-sub-margin: 2.4rem;
+  --step-card-sub-padding: 1.6rem;
+  --step-card-sub-title-size: 1em;
 }
 
 .content .step-card--purpose {
@@ -122,6 +128,19 @@
 
 .content .step-card-body > :last-child {
   margin-bottom: 0;
+}
+
+/* A sub-step: a smaller card inside its step's card. */
+.content .step-card--sub {
+  margin-block: var(--step-card-sub-margin);
+}
+
+.content .step-card--sub > .step-card-header > h3 {
+  font-size: var(--step-card-sub-title-size);
+}
+
+.content .step-card--sub > .step-card-body {
+  padding: var(--step-card-sub-padding);
 }
 
 /* The dialog a Setup or Teardown link opens. */

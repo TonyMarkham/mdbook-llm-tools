@@ -9,7 +9,10 @@ same colour, the step heading in a title bar of that colour, and a body in a
 pale tint of it. A chevron at
 the left of the title bar collapses and expands the card. A step may have a
 letter before its number, such as `### S1.` or `### C1.`, to keep two numbered
-sequences on one page apart. Every step gets the same card.
+sequences on one page apart. Every step gets the same card. A `### 1.1.`
+sub-step is a smaller card of the same kind inside its step's card. Each step
+and sub-step sits between `<!-- BEGIN:<id> -->` and `<!-- END:<id> -->`
+markers, which say exactly where its card starts and ends.
 
 `[!PURPOSE]`, `[!SETUP]`, `[!TEARDOWN]` and `[!NEXT]` callouts render as cards
 of the same kind, each in its own colour. A link in a Setup or Teardown card
@@ -27,6 +30,8 @@ example "add step cards to `docs/mdbook`".
 > These commands run from the root of the repository the skills were installed
 > into, and assume the book is in `docs/mdbook`. If yours is elsewhere, change
 > `book=` in each block before running it.
+
+<!-- BEGIN:copy-the-files -->
 
 ### 1. Copy The Files
 
@@ -93,6 +98,10 @@ its `book.toml`.
 PASS: copied steps.css and steps.js to docs/mdbook/assets/.
 ```
 
+<!-- END:copy-the-files -->
+
+<!-- BEGIN:add-them-to-book-toml -->
+
 ### 2. Add Them To book.toml
 
 Add the two files to `[output.html]` in the book's `book.toml`. Keep every
@@ -103,6 +112,10 @@ entry already in those lists; the order among them does not matter.
 additional-css = ["assets/steps.css"]
 additional-js = ["assets/steps.js"]
 ```
+
+<!-- END:add-them-to-book-toml -->
+
+<!-- BEGIN:build-the-book -->
 
 ### 3. Build The Book
 
@@ -170,6 +183,10 @@ Check that `book.toml` lists both files, then build.
 PASS: built docs/mdbook with step cards.
 ```
 
+<!-- END:build-the-book -->
+
+<!-- BEGIN:check-the-cards -->
+
 ### 4. Check The Cards
 
 Serve the book and open it in your browser.
@@ -193,28 +210,93 @@ mdbook serve docs/mdbook --open
 > card, like the steps on this page, and nothing after the procedure sits
 > inside the last card.
 
+<!-- END:check-the-cards -->
+
 ## Writing Steps
 
 ````markdown source
 ## Procedure
 
+<!-- BEGIN:create-the-bucket -->
+
 ### 1. Create the bucket
 
 What this step does, and why it happens here.
 
+<!-- END:create-the-bucket -->
+
+<!-- BEGIN:continue -->
+
 ### 2. Continue
 
 [Next page](next-page.md)
+
+<!-- END:continue -->
 ````
 
 - Steps can sit in any section of a page.
 - Each step is a `###` heading whose text starts with a number and a full stop,
   optionally after one capital letter, such as `### S1.` or `### C1.`. A `###`
-  heading without one stays inside the card of the step before it.
-- Anything between a section heading and its first step, like the note at the
-  top of the procedure above, stays outside the cards.
-- `####` and smaller headings stay inside the step's card.
-- A step ends at the next step, or at the next `#` or `##` heading.
+  heading without one is not a step, and stays inside the card it sits in.
+- Each step sits between a `BEGIN` and an `END` marker with the same id, and
+  its heading is the first thing after `BEGIN`. The card holds everything
+  between the two markers.
+- The id is the step's title as a slug, such as `create-the-bucket`, without
+  its number, so renumbering steps changes only their headings.
+- Each marker is on a line of its own, with a blank line before and after it,
+  and never inside a list or a blockquote.
+- Anything outside the markers, like the note at the top of the procedure
+  above, stays outside the cards.
+- `####` and smaller headings stay inside the card they sit in.
+
+## Writing Sub-Steps
+
+````markdown source
+<!-- BEGIN:configure-the-service -->
+
+### 1. Configure the service
+
+What the step does as a whole, and why.
+
+<!-- BEGIN:write-the-config-file -->
+
+### 1.1. Write the config file
+
+What this sub-step does.
+
+<!-- END:write-the-config-file -->
+
+<!-- BEGIN:reload-the-service -->
+
+### 1.2. Reload the service
+
+What this sub-step does.
+
+<!-- END:reload-the-service -->
+
+What to check once both sub-steps are done.
+
+<!-- END:configure-the-service -->
+````
+
+- A sub-step is a `###` heading, like its step, numbered with its step's
+  number, a full stop and its own number: `### 1.1.`, or `### S1.1.` under
+  `### S1.`.
+- Its markers sit inside its step's markers.
+- Anything after a sub-step's `END` marker is back in the step's own card.
+- Sub-steps go one level deep.
+
+## Pages Without Markers
+
+Pages written before markers existed still render: each step card holds its
+heading and everything after it, up to the next step, the next `#` or `##`
+heading, or a Purpose, Setup, Teardown or Next card. Such a page has no
+sub-steps. A page with any marker uses markers for all its steps, so add them
+to every step of a page when you edit it.
+
+A marker that is unmatched, unclosed, used twice or not followed by a step
+heading is reported in the browser's console, as a line starting
+`Step cards:`.
 
 ## Purpose, Setup, Teardown And Next Cards
 
@@ -227,9 +309,13 @@ What this step does, and why it happens here.
 >
 > [Service](../common/setup/service.md)
 
+<!-- BEGIN:disable-the-service -->
+
 ### 1. Disable the service
 
 ...
+
+<!-- END:disable-the-service -->
 
 > [!TEARDOWN]
 >
@@ -279,6 +365,9 @@ book, override them in the book's own stylesheet rather than editing
 | `--step-card-margin` | `3.2rem` | The space above and below each card. |
 | `--step-card-padding` | `2.4rem` | The space inside each card. |
 | `--step-card-title-padding` | `1.2rem` | The space above and below the title. |
+| `--step-card-sub-margin` | `2.4rem` | The space above and below each sub-step card. |
+| `--step-card-sub-padding` | `1.6rem` | The space inside each sub-step card. |
+| `--step-card-sub-title-size` | `1em` | The size of a sub-step's title. |
 
 Each card's body is a pale tint of its title bar's colour, mixed into mdBook's
 `--bg`, so it stays readable in every mdBook theme, light or dark.
@@ -289,7 +378,7 @@ Each card's body is a pale tint of its title bar's colour, mixed into mdBook's
 | --- | --- |
 | `SKILL.md` | The instructions Claude Code loads. |
 | `assets/steps.css` | The card and dialog styles. |
-| `assets/steps.js` | Wraps each step in a card, builds the Purpose, Setup, Teardown and Next cards, the chevrons and the dialog. |
+| `assets/steps.js` | Wraps each step and sub-step in a card, builds the Purpose, Setup, Teardown and Next cards, the chevrons and the dialog. |
 
 The copies in a book are not edited. When the skill's files change, copy them
 over again.

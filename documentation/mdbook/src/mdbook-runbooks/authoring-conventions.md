@@ -9,8 +9,10 @@ skill.
 ## Page Structure
 
 - A page has `## Purpose` and, for an operational runbook, `## Procedure`.
-- Steps are numbered `### N.` headings, in whatever section needs them. The
-  [mdbook-steps](../mdbook-steps/README.md) skill draws each one as a card.
+- Steps are numbered `### N.` headings, in whatever section needs them, each
+  between `<!-- BEGIN:<id> -->` and `<!-- END:<id> -->` markers, and can hold
+  `### N.1.` sub-steps. The [mdbook-steps](../mdbook-steps/README.md) skill
+  draws each one as a card.
 - A page in a sequence ends with a `Continue` step linking to the next page.
 - Only sections with real content. No empty prerequisites, rollback or
   troubleshooting sections.

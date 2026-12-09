@@ -9,7 +9,7 @@ Claude Code tooling for bringing good mdBook practices to other repositories.
 | `mdbook-base` | A new book, or an existing one brought up to the base settings: a missing page fails the build, links to a `README.md` work in the built book, page headings stay out of the sidebar, sidebar sections fold, and a wide layout. |
 | `mdbook-runbooks` | A runbook theme: command blocks with a coloured header naming where each command runs, authoring conventions for operational pages, and `runbook check`, which enforces them. |
 | `mdbook-os-shells` | Linux, macOS and Windows shell blocks, and an all-platforms block for a command that is the same on all three, each with its OS icons, colours and a copy button. |
-| `mdbook-steps` | Each numbered step, in any section, drawn as its own collapsible card, and `[!PURPOSE]`, `[!SETUP]`, `[!TEARDOWN]` and `[!NEXT]` cards, whose Setup and Teardown links open their page in a dialog. |
+| `mdbook-steps` | Each numbered step, in any section, drawn as its own collapsible card, with sub-steps as cards inside it, and `[!PURPOSE]`, `[!SETUP]`, `[!TEARDOWN]` and `[!NEXT]` cards, whose Setup and Teardown links open their page in a dialog. |
 | `mdbook-expected` | Expected output, and `[!EXPECTED]` callouts, drawn as yellow boxes with no copy button. |
 | `mdbook-source` | Files, lines to append to a file, and snippets, each with its path in the header and a copy button. |
 | `mdbook-callouts` | mdBook's NOTE, TIP, IMPORTANT, WARNING and CAUTION admonitions, a `[!WHY]` callout for why a step is done, and an `[!ELEVATED]` callout wrapping commands that need administrator or root rights, each drawn as a box with a coloured header and a collapse chevron. |

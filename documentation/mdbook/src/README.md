@@ -12,7 +12,7 @@ does that through tooling for Claude Code: MCP servers, skills and agents.
 | [mdbook-base](mdbook-base/README.md) | Skill | Creates a book, or brings one up to the base settings and a wide layout. |
 | [mdbook-runbooks](mdbook-runbooks/README.md) | Skill | Sets up a runbook theme in an mdBook, and writes, edits and checks pages that follow its conventions. |
 | [mdbook-os-shells](mdbook-os-shells/README.md) | Skill | Adds Linux, macOS and Windows shell code blocks, and an all-platforms block, each with its OS icons and colours. |
-| [mdbook-steps](mdbook-steps/README.md) | Skill | Draws each numbered step of a procedure as its own card, and Purpose, Setup, Teardown and Next cards. |
+| [mdbook-steps](mdbook-steps/README.md) | Skill | Draws each numbered step of a procedure as its own card, with sub-steps as cards inside it, and Purpose, Setup, Teardown and Next cards. |
 | [mdbook-expected](mdbook-expected/README.md) | Skill | Draws expected output and expected results as yellow boxes. |
 | [mdbook-source](mdbook-source/README.md) | Skill | Draws files, lines to append and snippets with their path in a header. |
 | [mdbook-callouts](mdbook-callouts/README.md) | Skill | Draws admonitions, why a step is done, and elevated commands as boxes with a coloured header. |
