@@ -113,6 +113,19 @@ async function copyText(text) {
   }
 }
 
+// The block's code as the reader sees it. mdBook puts the lines it hides in
+// .boring spans: the playground wrapper it adds to Rust blocks without a
+// `fn main`, and any lines an author hides with `# ` or a hidelines prefix.
+// Removing them from a clone, rather than reading innerText, also works while
+// the block is collapsed.
+function visibleCode(code) {
+  const copy = code.cloneNode(true);
+  for (const hidden of copy.querySelectorAll(".boring")) {
+    hidden.remove();
+  }
+  return copy.textContent.replace(/\n$/, "");
+}
+
 function createCopyButton(code) {
   const button = document.createElement("button");
   button.className = "runbook-copy";
@@ -131,7 +144,7 @@ function createCopyButton(code) {
     button.disabled = true;
 
     try {
-      await copyText(code.textContent.replace(/\n$/, ""));
+      await copyText(visibleCode(code));
       label.textContent = "Copied";
     } catch (error) {
       label.textContent = "Copy failed";
